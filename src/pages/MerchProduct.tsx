@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { Reveal, Banner, StarRule } from '@/components/ui'
+import ProductSwitcher from '@/components/ProductSwitcher'
 import { merch } from '@/lib/catalog'
 import { formatUSD, useCart } from '@/lib/cart'
 
@@ -54,10 +55,17 @@ export default function MerchProduct() {
       <div className="mx-auto w-[92vw] max-w-6xl">
         <button
           onClick={() => navigate(-1)}
-          className="font-mono mb-8 inline-flex items-center gap-1 text-[0.7rem] uppercase tracking-[0.18em] text-ink/60 transition-colors hover:text-green"
+          className="font-mono mb-6 inline-flex items-center gap-1 text-[0.7rem] uppercase tracking-[0.18em] text-ink/60 transition-colors hover:text-green"
         >
           <ChevronLeft className="h-3.5 w-3.5" /> Back
         </button>
+
+        <ProductSwitcher
+          items={merch.map((m) => ({ slug: m.slug, name: m.name }))}
+          activeSlug={product.slug}
+          baseRoute="/merch"
+          label="The Garage"
+        />
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
           <Reveal>

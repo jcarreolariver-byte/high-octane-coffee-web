@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Packaging / menu palette (deep green + cream + per-coffee colors) ── */
+  --color-ink: #191512;          /* near-black warm — text & dark sections */
+  --color-ink-2: #221c17;
+  --color-graphite: #201a15;
+  --color-carbon: #0F0D0B;
+  --color-green: #1E4E2E;        /* deep forest green (print/menu) */
+  --color-green-lit: #2F6B3E;    /* lighter accent / hover */
+  --color-green-deep: #143A20;
+  --color-green-ghost: #12331d;
+  --color-chrome: #C9C2B2;
+  --color-chrome-dim: #8E8577;
+  --color-white-cool: #F4EFE2;   /* cream — light bg & light text on dark */
+  --color-white-2: #EAE3D2;
+  --color-blackbrand: #0F0D0B;
+
+  /* per-coffee accent colors (from the bag art) */
+  --color-bourbon: #2E7D32;
+  --color-gesha: #D4552A;
+  --color-honey: #D99A16;
+  --color-castillo: #2C6FB0;
+  --color-fuel: #C0392B;
+  --color-turbo: #43423F;
+  --color-cream-2: #EDE6D5;
+
+  --font-display: "Alfa Slab One", Georgia, serif; /* chunky slab */
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Oswald", ui-sans-serif, sans-serif; /* condensed labels */
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-white-cool);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+::selection { background: var(--color-green); color: var(--color-white-cool); }
+
+/* aged printed-paper tooth (kraft) over the whole page */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  opacity: 0.6; mix-blend-mode: multiply;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='0.07'/%3E%3C/svg%3E");
+}
+/* faint light-green ink speckle — offset-print feel */
+html::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  background-color: #4E8A5A; opacity: 0.06; mix-blend-mode: multiply;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23s)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 220px 220px; mask-size: 220px 220px;
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-cream-2); }
+::-webkit-scrollbar-thumb { background: var(--color-green); border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); }
+  .font-mono { font-family: var(--font-mono); }
+  .font-script { font-family: "Kaushan Script", cursive; }
+
+  .data-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-green);
+  }
+  .display-tight { letter-spacing: 0.005em; line-height: 1.0; }
+
+  /* printed-paper grain (aged tooth) */
+  .grain::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+
+  /* ── Letterpress / vintage-print treatment ── */
+  /* rough, slightly-broken inked edges (uses #inkRough filter injected in App) */
+  .ink-rough { filter: url(#inkRough); }
+
+  /* off-register spot-colour offset, like old two-plate printing */
+  .misreg { text-shadow: 1.5px 1.6px 0 rgba(192, 57, 43, 0.22); }
+  .misreg-light { text-shadow: 1.5px 1.6px 0 rgba(0, 0, 0, 0.14); }
+
+  /* uneven ink coverage on solid fills */
+  .ink-fill { position: relative; isolation: isolate; }
+  .ink-fill::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0.28;
+    mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23m)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  .ink-fill > * { position: relative; z-index: 1; }
+
+  /* halftone dot shading */
+  .halftone {
+    background-image: radial-gradient(rgba(0,0,0,0.18) 1px, transparent 1.4px);
+    background-size: 6px 6px;
+  }
+
+  /* checkered strip (black + cream), like the bag/menu bottoms */
+  .checkers {
+    background-image:
+      linear-gradient(45deg, var(--color-ink) 25%, transparent 25%, transparent 75%, var(--color-ink) 75%),
+      linear-gradient(45deg, var(--color-ink) 25%, var(--color-white-cool) 25%, var(--color-white-cool) 75%, var(--color-ink) 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 9px 9px;
+  }
+  .checkers-green {
+    background-image:
+      linear-gradient(45deg, var(--color-green) 25%, transparent 25%, transparent 75%, var(--color-green) 75%),
+      linear-gradient(45deg, var(--color-green) 25%, var(--color-white-cool) 25%, var(--color-white-cool) 75%, var(--color-green) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+  }
+
+  /* double-line vintage frame */
+  .frame-2 {
+    box-shadow: inset 0 0 0 2px var(--color-green), inset 0 0 0 6px var(--color-white-cool), inset 0 0 0 8px var(--color-green);
+  }
+
+  .text-balance { text-wrap: balance; }
+}

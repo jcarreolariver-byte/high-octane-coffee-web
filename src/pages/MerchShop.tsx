@@ -1,0 +1,55 @@
+import { Link } from 'react-router-dom'
+import { Reveal, Banner, StarRule } from '@/components/ui'
+import { merch } from '@/lib/catalog'
+import { formatUSD } from '@/lib/cart'
+
+export default function MerchShop() {
+  return (
+    <main className="grain relative min-h-screen bg-white-cool py-24 text-ink md:py-28">
+      <div className="relative mx-auto w-[92vw] max-w-6xl">
+        <Reveal className="mb-10 flex flex-col items-center text-center">
+          <Banner>The Garage</Banner>
+          <h1 className="font-display display-tight ink-rough misreg mt-5 text-[clamp(2.4rem,6vw,4.4rem)] uppercase text-ink">
+            Gear &amp; <span className="text-green">Gifts</span>
+          </h1>
+          <p className="font-script mt-1 text-[clamp(1.1rem,2.5vw,1.6rem)] text-ink/70">
+            Live the High Octane life beyond the cup
+          </p>
+          <StarRule className="mt-5 w-full max-w-xs" />
+        </Reveal>
+
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {merch.map((m) => (
+            <Reveal key={m.slug}>
+              <Link
+                to={`/merch/${m.slug}`}
+                className="group flex h-full flex-col overflow-hidden rounded-lg border-2 border-ink/15 bg-white-2 focus:outline-none"
+              >
+                <div className="relative aspect-square overflow-hidden bg-ink/5">
+                  <img
+                    src={m.img}
+                    alt={m.name}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-green">{m.category}</div>
+                  <h3 className="font-display ink-rough mt-1 text-lg uppercase leading-tight text-ink">
+                    {m.name}
+                  </h3>
+                  <p className="mt-1.5 text-[0.85rem] leading-snug text-ink/60">{m.short}</p>
+                  <div className="mt-auto flex items-center justify-between pt-4">
+                    <div className="font-display text-lg text-ink">{formatUSD(m.price)}</div>
+                    <span className="font-mono rounded-sm bg-ink px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white-cool">
+                      View
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </main>
+  )
+}

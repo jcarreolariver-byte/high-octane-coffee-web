@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+
+interface ScrollExpandMediaProps {
+  mediaType?: 'image' | 'video'
+  mediaSrc: string
+  posterSrc?: string
+  bgImageSrc: string
+  title?: string
+  subtitle?: ReactNode
+  scrollToExpand?: string
+  children?: ReactNode
+}
+
+/**
+ * Native-scroll variant of the 21st.dev "Scroll media expansion hero" concept.
+ * A tall (200vh) outer section holds a sticky viewport-height stage. Scroll progress
+ * comes from useScroll (passive listeners only) — the browser owns the scroll, so
+ * iOS Safari behaves natively before / during / after the section. No hijacking.
+ */
+const ScrollExpandMedia = ({
+  mediaType = 'image',
+  mediaSrc,
+  posterSrc,
+  bgImageSrc,
+  title,
+  subtitle,
+  scrollToExpand,
+  children,
+}: ScrollExpandMediaProps) => {
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768)
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
+  })
+
+  // media grows from a small poster-card to a near-fullscreen frame
+  const mediaWidth = useTransform(scrollYProgress, [0, 0.9], isMobile ? ['82vw', '96vw'] : ['360px', '96vw'])
+  const mediaHeight = useTransform(scrollYProgress, [0, 0.9], isMobile ? ['54vh', '86vh'] : ['500px', '86vh'])
+  const mediaOverlay = useTransform(scrollYProgress, [0, 0.9], [0.4, 0.1])
+
+  // subtle parallax on the title (positive & negative to alternate lines)
+  const textShift = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? 22 : 20])
+  const textShiftNeg = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? -22 : -20])
+
+  // background photo fades as the media grows to take over
+  const bgOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0])
+
+  // scroll cue disappears quickly
+  const cueOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0])
+
+  const words = title ? title.split(' ') : []
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative h-[200vh] w-full"
+      style={{ contain: 'paint' }}
+    >
+      <div className="sticky top-0 flex h-[100dvh] w-full items-center justify-center overflow-hidden">
+        {/* fullscreen background (fades out) */}
+        <motion.div className="absolute inset-0 z-0" style={{ opacity: bgOpacity }}>
+          <img src={bgImageSrc} alt="" className="h-full w-full object-cover object-center" />
+          <div className="absolute inset-0 bg-ink/15" />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/20 via-transparent to-ink/70" />
+        </motion.div>
+
+        {/* expanding media */}
+        <motion.div
+          className="relative z-0 overflow-hidden rounded-[20px] ring-1 ring-white/10 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.6)]"
+          style={{ width: mediaWidth, height: mediaHeight }}
+        >
+          {mediaType === 'video' ? (
+            <video
+              src={mediaSrc}
+              poster={posterSrc}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              controls={false}
+              disablePictureInPicture
+              className="pointer-events-none h-full w-full object-cover"
+            />
+          ) : (
+            <img src={mediaSrc} alt={title || 'Media'} className="h-full w-full object-cover" />
+          )}
+          <motion.div className="absolute inset-0 bg-ink" style={{ opacity: mediaOverlay }} />
+          <div className="pointer-events-none absolute inset-3 rounded-[14px] border border-white/10" />
+        </motion.div>
+
+        {/* title on top of everything, mix-blend so it stays readable */}
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center mix-blend-difference">
+          {words.map((w, i) => (
+            <motion.h1
+              key={i}
+              className="font-display display-tight text-white-cool text-[clamp(2.2rem,10vw,7.5rem)]"
+              style={{ x: i % 2 === 0 ? textShiftNeg : textShift }}
+            >
+              {w}
+            </motion.h1>
+          ))}
+        </div>
+
+        {/* subtitle + scroll cue at the bottom */}
+        <motion.div
+          className="pointer-events-none absolute bottom-[10vh] z-10 flex flex-col items-center gap-3 text-center"
+          style={{ opacity: cueOpacity }}
+        >
+          {subtitle}
+          {scrollToExpand && (
+            <p className="data-label mt-2 animate-pulse text-white-cool [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
+              {scrollToExpand}
+            </p>
+          )}
+        </motion.div>
+      </div>
+
+      {/* optional post-hero children (kept for API parity) */}
+      {children && <div className="relative z-20">{children}</div>}
+    </section>
+  )
+}
+
+export default ScrollExpandMedia

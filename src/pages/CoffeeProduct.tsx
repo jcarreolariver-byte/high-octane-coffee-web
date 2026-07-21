@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { Reveal, Banner, Note, StarRule } from '@/components/ui'
 import ProductSwitcher from '@/components/ProductSwitcher'
+import YouMayAlsoLike from '@/components/YouMayAlsoLike'
 import { coffees, grindOptions, prepOptions, type Grind, type Prep } from '@/lib/catalog'
 import { formatUSD, useCart } from '@/lib/cart'
 
@@ -219,6 +220,8 @@ export default function CoffeeProduct() {
             </Reveal>
           </div>
         </div>
+
+        <YouMayAlsoLike currentSlug={product.slug} category="coffee" />
       </div>
     </main>
   )

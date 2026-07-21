@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { Reveal, Banner, StarRule } from '@/components/ui'
 import ProductSwitcher from '@/components/ProductSwitcher'
+import YouMayAlsoLike from '@/components/YouMayAlsoLike'
 import { merch } from '@/lib/catalog'
 import { formatUSD, useCart } from '@/lib/cart'
 
@@ -176,6 +177,8 @@ export default function MerchProduct() {
             </Reveal>
           </div>
         </div>
+
+        <YouMayAlsoLike currentSlug={product.slug} category="merch" />
       </div>
     </main>
   )

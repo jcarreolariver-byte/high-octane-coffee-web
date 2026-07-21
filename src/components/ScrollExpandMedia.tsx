@@ -43,9 +43,10 @@ const ScrollExpandMedia = ({
     offset: ['start start', 'end end'],
   })
 
-  // media grows from a small poster-card to a near-fullscreen frame
-  const mediaWidth = useTransform(scrollYProgress, [0, 0.9], isMobile ? ['82vw', '96vw'] : ['360px', '96vw'])
-  const mediaHeight = useTransform(scrollYProgress, [0, 0.9], isMobile ? ['54vh', '86vh'] : ['500px', '86vh'])
+  // media grows from a small poster-card to a near-fullscreen frame.
+  // Scale interpolates cleanly (unitless) — mixing 'px' and 'vw' in useTransform
+  // silently breaks the animation on some browsers.
+  const mediaScale = useTransform(scrollYProgress, [0, 0.9], isMobile ? [0.68, 1] : [0.36, 1])
   const mediaOverlay = useTransform(scrollYProgress, [0, 0.9], [0.4, 0.1])
 
   // subtle parallax on the title (positive & negative to alternate lines)
@@ -74,10 +75,10 @@ const ScrollExpandMedia = ({
           <div className="absolute inset-0 bg-gradient-to-b from-ink/20 via-transparent to-ink/70" />
         </motion.div>
 
-        {/* expanding media */}
+        {/* expanding media — fixed final size, scaled down via transform */}
         <motion.div
           className="relative z-0 overflow-hidden rounded-[20px] ring-1 ring-white/10 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.6)]"
-          style={{ width: mediaWidth, height: mediaHeight }}
+          style={{ width: '92vw', height: '80vh', scale: mediaScale, transformOrigin: 'center center' }}
         >
           {mediaType === 'video' ? (
             <video

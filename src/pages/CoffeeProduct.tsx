@@ -60,15 +60,11 @@ export default function CoffeeProduct() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
           {/* left: bag image */}
           <Reveal>
-            <div className="relative flex items-center justify-center py-6">
-              <div
-                className="pointer-events-none absolute inset-x-6 top-1/2 h-[65%] -translate-y-1/2 rounded-full opacity-15 blur-3xl"
-                style={{ background: product.color }}
-              />
+            <div className="flex items-center justify-center py-6">
               <img
                 src={product.img}
                 alt={product.name}
-                className="relative max-h-[540px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(25,21,18,0.28)]"
+                className="max-h-[540px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(25,21,18,0.22)]"
               />
             </div>
           </Reveal>

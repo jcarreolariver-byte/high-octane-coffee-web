@@ -100,12 +100,14 @@ const ScrollExpandMedia = ({
           <div className="pointer-events-none absolute inset-3 rounded-[14px] border border-white/10" />
         </motion.div>
 
-        {/* title on top of everything, mix-blend so it stays readable */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center mix-blend-difference">
+        {/* title — printed on top of the media, letterpress vintage treatment
+            (matches the rest of the site). Cream ink, rough inked edges,
+            slight offset misregistration, subtle shadow for legibility. */}
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center">
           {words.map((w, i) => (
             <motion.h1
               key={i}
-              className="font-display display-tight text-white-cool text-[clamp(2.2rem,10vw,7.5rem)]"
+              className="font-display display-tight ink-rough text-white-cool text-[clamp(2.2rem,10vw,7.5rem)] [text-shadow:0_3px_10px_rgba(0,0,0,0.55),1.5px_2px_0_rgba(192,57,43,0.7)]"
               style={{ x: i % 2 === 0 ? textShiftNeg : textShift }}
             >
               {w}

@@ -17,12 +17,15 @@ export type CoffeeProduct = {
   price: number // USD, per 12oz bag
 }
 
+// All coffees share the same deep forest green — matches the new unified bag design.
+const BRAND_GREEN = '#1E4E2E'
+
 export const coffees: CoffeeProduct[] = [
   {
     slug: 'bourbon',
     name: 'Bourbon',
     type: 'Single Origin',
-    color: '#2E7D32',
+    color: BRAND_GREEN,
     img: '/img/bags/bourbon.png',
     process: 'Washed',
     altitude: '1,750 masl',
@@ -38,7 +41,7 @@ export const coffees: CoffeeProduct[] = [
     slug: 'gesha',
     name: 'Gesha',
     type: 'Single Origin',
-    color: '#D4552A',
+    color: BRAND_GREEN,
     img: '/img/bags/gesha.png',
     process: 'Washed',
     altitude: '1,900 masl',
@@ -54,7 +57,7 @@ export const coffees: CoffeeProduct[] = [
     slug: 'honey-process',
     name: 'Honey Process',
     type: 'Single Origin',
-    color: '#D99A16',
+    color: BRAND_GREEN,
     img: '/img/bags/honey.png',
     process: 'Honey',
     altitude: '1,800 masl',
@@ -70,7 +73,7 @@ export const coffees: CoffeeProduct[] = [
     slug: 'castillo',
     name: 'Castillo',
     type: 'Single Origin',
-    color: '#2C6FB0',
+    color: BRAND_GREEN,
     img: '/img/bags/castillo.png',
     process: 'Washed',
     altitude: '1,700 masl',
@@ -86,7 +89,7 @@ export const coffees: CoffeeProduct[] = [
     slug: 'fuel-blend',
     name: 'Fuel Blend',
     type: 'Signature Blend',
-    color: '#C0392B',
+    color: BRAND_GREEN,
     img: '/img/bags/fuel.png',
     process: 'Bourbon + Castillo',
     altitude: '1,700–1,750 masl',
@@ -102,7 +105,7 @@ export const coffees: CoffeeProduct[] = [
     slug: 'turbo-blend',
     name: 'Turbo Blend',
     type: 'Signature Blend',
-    color: '#43423F',
+    color: BRAND_GREEN,
     img: '/img/bags/turbo.png',
     process: 'Gesha + Honey Process',
     altitude: '1,800–1,900 masl',

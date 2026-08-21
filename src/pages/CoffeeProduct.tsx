@@ -4,6 +4,7 @@ import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { Reveal, Banner, Note, StarRule } from '@/components/ui'
 import ProductSwitcher from '@/components/ProductSwitcher'
 import YouMayAlsoLike from '@/components/YouMayAlsoLike'
+import SpecSheet from '@/components/SpecSheet'
 import { coffees, grindOptions, prepOptions, type Grind, type Prep } from '@/lib/catalog'
 import { formatUSD, useCart } from '@/lib/cart'
 
@@ -91,19 +92,14 @@ export default function CoffeeProduct() {
                 {product.name}
               </h1>
             </Reveal>
-            <Reveal delay={0.08}>
-              <div className="font-mono mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem] uppercase tracking-[0.16em] text-ink/60">
-                <span>Colombia</span>
-                <span>·</span>
-                <span>{product.process}</span>
-                <span>·</span>
-                <span>{product.altitude}</span>
-                <span>·</span>
-                <span>{product.roast} Roast</span>
-              </div>
-            </Reveal>
             <Reveal delay={0.1}>
-              <p className="mt-6 text-base leading-relaxed text-ink/75">{product.long}</p>
+              <p className="mt-5 text-base leading-relaxed text-ink/75">{product.long}</p>
+            </Reveal>
+
+            <Reveal delay={0.12}>
+              <div className="mt-6">
+                <SpecSheet product={product} />
+              </div>
             </Reveal>
 
             <Reveal delay={0.14}>

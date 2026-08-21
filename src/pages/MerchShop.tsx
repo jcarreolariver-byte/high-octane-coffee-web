@@ -23,14 +23,25 @@ export default function MerchShop() {
             <Reveal key={m.slug}>
               <Link
                 to={`/merch/${m.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-lg border-2 border-ink/15 bg-white-2 focus:outline-none"
+                className="group relative flex h-full flex-col overflow-hidden rounded-lg border-2 border-ink/15 bg-white-2 focus:outline-none"
               >
                 <div className="relative aspect-square overflow-hidden bg-ink/5">
                   <img
                     src={m.img}
                     alt={m.name}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className={
+                      m.comingSoon
+                        ? 'h-full w-full object-cover grayscale opacity-60 transition-transform duration-700 group-hover:scale-105'
+                        : 'h-full w-full object-cover transition-transform duration-700 group-hover:scale-105'
+                    }
                   />
+                  {m.comingSoon && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="font-display ink-rough rotate-[-6deg] border-2 border-green bg-white-cool/90 px-4 py-2 text-lg uppercase tracking-[0.16em] text-green shadow-[0_6px_0_-2px_rgba(30,78,46,0.35)]">
+                        Coming Soon
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <div className="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-green">{m.category}</div>
@@ -39,9 +50,15 @@ export default function MerchShop() {
                   </h3>
                   <p className="mt-1.5 text-[0.85rem] leading-snug text-ink/60">{m.short}</p>
                   <div className="mt-auto flex items-center justify-between pt-4">
-                    <div className="font-display text-lg text-ink">{formatUSD(m.price)}</div>
-                    <span className="font-mono rounded-sm bg-ink px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white-cool">
-                      View
+                    <div className="font-display text-lg text-ink">
+                      {m.comingSoon ? <span className="text-ink/40">TBD</span> : formatUSD(m.price)}
+                    </div>
+                    <span className={
+                      m.comingSoon
+                        ? 'font-mono rounded-sm bg-ink/30 px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white-cool'
+                        : 'font-mono rounded-sm bg-ink px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white-cool'
+                    }>
+                      {m.comingSoon ? 'Notify Me' : 'View'}
                     </span>
                   </div>
                 </div>

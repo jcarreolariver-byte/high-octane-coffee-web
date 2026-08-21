@@ -35,9 +35,20 @@ export default function Merch() {
                 <img
                   src={m.img}
                   alt={m.name}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className={
+                    m.comingSoon
+                      ? 'absolute inset-0 h-full w-full object-cover grayscale opacity-70 transition-transform duration-700 group-hover:scale-105'
+                      : 'absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105'
+                  }
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" />
+                {m.comingSoon && (
+                  <div className="absolute right-3 top-3 z-20">
+                    <span className="font-mono rotate-[-4deg] border border-green bg-white-cool px-2 py-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-green">
+                      Coming Soon
+                    </span>
+                  </div>
+                )}
                 <div className="relative z-10 mt-auto flex w-full items-end justify-between p-4 md:p-6">
                   <div>
                     <div className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white-cool/80">

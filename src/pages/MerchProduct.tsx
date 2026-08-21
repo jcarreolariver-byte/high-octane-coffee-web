@@ -4,6 +4,7 @@ import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { Reveal, Banner, StarRule } from '@/components/ui'
 import ProductSwitcher from '@/components/ProductSwitcher'
 import YouMayAlsoLike from '@/components/YouMayAlsoLike'
+import WaitlistForm from '@/components/WaitlistForm'
 import { merch } from '@/lib/catalog'
 import { formatUSD, useCart } from '@/lib/cart'
 
@@ -71,7 +72,18 @@ export default function MerchProduct() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
           <Reveal>
             <div className="relative overflow-hidden rounded-lg border-2 border-ink/15 bg-ink/5">
-              <img src={product.img} alt={product.name} className="h-full w-full object-cover" />
+              <img
+                src={product.img}
+                alt={product.name}
+                className={product.comingSoon ? 'h-full w-full object-cover grayscale opacity-70' : 'h-full w-full object-cover'}
+              />
+              {product.comingSoon && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="font-display ink-rough rotate-[-6deg] border-2 border-green bg-white-cool/95 px-6 py-3 text-2xl uppercase tracking-[0.16em] text-green shadow-[0_10px_0_-3px_rgba(30,78,46,0.35)]">
+                    Coming Soon
+                  </span>
+                </div>
+              )}
             </div>
           </Reveal>
 
@@ -88,11 +100,24 @@ export default function MerchProduct() {
               <p className="mt-5 text-base leading-relaxed text-ink/75">{product.long}</p>
             </Reveal>
             <Reveal delay={0.14}>
-              <div className="font-display mt-6 text-2xl text-green">{formatUSD(product.price)}</div>
+              <div className="font-display mt-6 text-2xl text-green">
+                {product.comingSoon ? (
+                  <span className="font-mono text-lg uppercase tracking-[0.2em] text-ink/50">
+                    Coming Soon
+                  </span>
+                ) : (
+                  formatUSD(product.price)
+                )}
+              </div>
             </Reveal>
 
             <StarRule className="my-8 max-w-full opacity-40" />
 
+            {product.comingSoon ? (
+              <Reveal delay={0.18}>
+                <WaitlistForm productName={product.name} />
+              </Reveal>
+            ) : (
             <Reveal delay={0.18}>
               <div className="space-y-5">
                 {product.sizes && (
@@ -175,6 +200,7 @@ export default function MerchProduct() {
                 </div>
               </div>
             </Reveal>
+            )}
           </div>
         </div>
 

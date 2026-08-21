@@ -13,35 +13,63 @@ type Rec =
  * - For each merch item, we suggest 1 other merch + 2 coffees.
  */
 function pickRecs(currentSlug: string, category: 'coffee' | 'merch'): Rec[] {
+  // Available merch = only items that are actually purchasable (not coming-soon).
+  // If everything is coming-soon, we fall back to more coffees.
+  const availableMerch = merch.filter((m) => !m.comingSoon)
+
   if (category === 'coffee') {
-    // pairings: what complements each varietal
     const pair: Record<string, string> = {
-      bourbon: 'fuel-blend', // Fuel = Bourbon + Castillo
+      bourbon: 'fuel-blend',
       castillo: 'fuel-blend',
-      gesha: 'turbo-blend', // Turbo = Gesha + Honey
+      gesha: 'turbo-blend',
       'honey-process': 'turbo-blend',
       'fuel-blend': 'bourbon',
       'turbo-blend': 'gesha',
     }
     const pairSlug = pair[currentSlug] ?? 'fuel-blend'
     const pairCoffee = coffees.find((c) => c.slug === pairSlug) ?? coffees[0]
-    const kit = merch.find((m) => m.slug === 'coffee-masters-kit')!
-    // rotate a merch item so we don't always suggest the same one
-    const others = merch.filter((m) => m.slug !== 'coffee-masters-kit')
-    const seed = currentSlug.charCodeAt(0)
-    const extra = others[seed % others.length]
+
+    // If merch is not available yet, suggest 2 other coffees instead
+    if (availableMerch.length === 0) {
+      const otherCoffees = coffees.filter((c) => c.slug !== currentSlug && c.slug !== pairSlug)
+      const seed = currentSlug.charCodeAt(0)
+      const c2 = otherCoffees[seed % otherCoffees.length]
+      const c3 = otherCoffees[(seed + 3) % otherCoffees.length]
+      return [
+        { kind: 'coffee', p: pairCoffee },
+        { kind: 'coffee', p: c2 },
+        { kind: 'coffee', p: c3 },
+      ]
+    }
+
+    // Otherwise: coffee pair + 2 available merch items
+    const kit = availableMerch.find((m) => m.slug === 'coffee-masters-kit') ?? availableMerch[0]
+    const others = availableMerch.filter((m) => m.slug !== kit.slug)
+    const extra = others[currentSlug.charCodeAt(0) % Math.max(others.length, 1)] ?? kit
     return [
       { kind: 'coffee', p: pairCoffee },
       { kind: 'merch', p: kit },
       { kind: 'merch', p: extra },
     ]
   }
-  // merch page: suggest a complementary merch item + 2 signature coffees
-  const otherMerch = merch.find((m) => m.slug !== currentSlug) ?? merch[0]
+
+  // Merch page: 1 other available merch + 2 flagship coffees
+  const otherMerch = availableMerch.find((m) => m.slug !== currentSlug)
+  const fuel = coffees.find((c) => c.slug === 'fuel-blend')!
+  const turbo = coffees.find((c) => c.slug === 'turbo-blend')!
+  if (otherMerch) {
+    return [
+      { kind: 'merch', p: otherMerch },
+      { kind: 'coffee', p: fuel },
+      { kind: 'coffee', p: turbo },
+    ]
+  }
+  // All merch coming-soon: recommend 3 coffees
+  const bourbon = coffees.find((c) => c.slug === 'bourbon')!
   return [
-    { kind: 'merch', p: otherMerch },
-    { kind: 'coffee', p: coffees.find((c) => c.slug === 'fuel-blend')! },
-    { kind: 'coffee', p: coffees.find((c) => c.slug === 'turbo-blend')! },
+    { kind: 'coffee', p: fuel },
+    { kind: 'coffee', p: turbo },
+    { kind: 'coffee', p: bourbon },
   ]
 }
 

@@ -35,7 +35,7 @@ export const coffees: CoffeeProduct[] = [
     long: 'Sourced from the high-altitude regions of Colombia, our Bourbon beans are carefully selected for their exceptional cup quality, bright clarity, and smooth balanced finish.',
     story:
       'The Bourbon varietal is one of the oldest and most storied in Colombian coffee. Grown in Salento at 1,750 meters, it develops slowly under the mountain shade — building the sugars that give it that unmistakable clean sweetness.',
-    price: 19.95,
+    price: 29.95,
   },
   {
     slug: 'gesha',
@@ -51,7 +51,7 @@ export const coffees: CoffeeProduct[] = [
     long: 'Grown at 1,900 meters — the highest in our lineup — Gesha is a nano-lot varietal prized for its floral aroma and layered cup. Vibrant orange peel, cane sugar sweetness, and a satisfying chocolate finish.',
     story:
       'Legendary among specialty coffee — Gesha (originally from Ethiopia) thrives in Colombia’s highest altitudes. Small yields and meticulous processing make it our most special release.',
-    price: 25.95,
+    price: 29.95,
   },
   {
     slug: 'honey-process',
@@ -67,7 +67,7 @@ export const coffees: CoffeeProduct[] = [
     long: 'The honey process keeps some of the sweet cherry pulp on the bean during drying — resulting in a rich, syrupy sweetness and a soft, creamy body.',
     story:
       'A meticulous, hands-on process where the coffee cherry’s mucilage clings to the bean during patio drying. The extra sugars translate directly to the cup: think honeycomb, vanilla, and warm white chocolate.',
-    price: 22.95,
+    price: 26.95,
   },
   {
     slug: 'castillo',
@@ -83,7 +83,7 @@ export const coffees: CoffeeProduct[] = [
     long: 'Named after its Colombian roots, Castillo is a workhorse — dependable, balanced and endlessly enjoyable. Deep chocolate, cane sugar sweetness, and a rounded finish.',
     story:
       'Developed by Colombia’s Cenicafé, the Castillo cultivar is known for its resilience and cup quality. It’s the Colombian classic: dependable, sweet, and always satisfying.',
-    price: 20.95,
+    price: 23.25,
   },
   {
     slug: 'fuel-blend',
@@ -99,7 +99,7 @@ export const coffees: CoffeeProduct[] = [
     long: 'A smooth, balanced blend combining the brightness of Bourbon with the rich chocolate notes of Castillo. Brown sugar sweetness, deep cocoa, and a lift of citrus zest.',
     story:
       'Blended in-house by our roast team — this is the cup that pours the fastest at the café. Every batch is tuned to be the perfect everyday brew: bright, balanced, and never boring.',
-    price: 21.95,
+    price: 26.95,
   },
   {
     slug: 'turbo-blend',
@@ -115,7 +115,7 @@ export const coffees: CoffeeProduct[] = [
     long: 'An elevated blend showcasing the floral complexity of Gesha and the creamy sweetness of Honey Process. Orange blossom aromatics, warm honey, and a silky white chocolate finish.',
     story:
       'Our special-occasion blend — combining our two most refined lots into a cup with real depth. Reserved for slow mornings and long conversations.',
-    price: 23.95,
+    price: 26.95,
   },
 ]
 
@@ -137,11 +137,13 @@ export type MerchProduct = {
   price: number
   sizes?: string[]
   colors?: { name: string; hex: string }[]
+  comingSoon?: boolean // if true, show as "Coming Soon" and disable purchase
 }
 
 export const merch: MerchProduct[] = [
   {
     slug: 'coffee-masters-kit',
+    comingSoon: true,
     name: 'Coffee Masters Kit',
     category: 'Gift Set',
     img: '/img/kit.png',
@@ -151,6 +153,7 @@ export const merch: MerchProduct[] = [
   },
   {
     slug: 'hoodie',
+    comingSoon: true,
     name: 'High Octane Hoodie',
     category: 'Apparel',
     img: '/img/hoodies.png',
@@ -166,6 +169,7 @@ export const merch: MerchProduct[] = [
   },
   {
     slug: 'cap',
+    comingSoon: true,
     name: 'High Octane Cap',
     category: 'Apparel',
     img: '/img/caps.png',
@@ -180,6 +184,7 @@ export const merch: MerchProduct[] = [
   },
   {
     slug: 'tee',
+    comingSoon: true,
     name: 'High Octane Tee',
     category: 'Apparel',
     img: '/img/tees.png',

@@ -1,16 +1,18 @@
 import type { Handler } from '@netlify/functions'
 
 /**
- * Fase 3a — redirect checkout.
+ * Fase 3a — checkout backend.
  *
- * Recibe {items, email, billing, shipping, shippingMethod} del frontend,
- * crea una orden en WooCommerce (status=pending, pago pendiente), y devuelve
- * el `payment_url` de WC para que el frontend redirija. WooPayments cobra
- * en su propia pantalla y regresa al `return_url` que le pasemos vía WC.
+ * Slim proxy: recibe {items, email, billing, shipping, returnBase} del
+ * frontend, calcula el shipping según el postcode (local vs USA), y hace
+ * POST a /wp-json/hoc/v1/create-order (nuestro plugin en WordPress) con
+ * el shared secret. El plugin usa la PHP API de WooCommerce internamente
+ * para crear la orden — evitamos así el bloqueo del namespace wc/v3 REST
+ * desde IPs externas (Netlify → IONOS).
  *
- * Nunca confía en precios/IDs enviados por el cliente: resuelve slugs a
- * IDs con una lectura server-side a WC y deja que WC calcule los totales.
- * Así el usuario no puede manipular precios en devtools.
+ * Devuelve el payment_url para que el frontend redirija a la pantalla
+ * de pago de WooPayments. Post-pago, WooCommerce nos regresa a
+ * /order/success/:id gracias al filter del mismo plugin.
  */
 
 type Item = { slug: string; category: 'coffee' | 'merch'; qty: number }
@@ -30,53 +32,25 @@ type Payload = {
   email: string
   billing: Addr
   shipping?: Addr
-  returnBase: string // e.g. https://highoctainenc.netlify.app
+  returnBase: string
 }
 
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Fase 3a: shipping se calcula server-side (WC v3 no lo hace automáticamente
-// para órdenes creadas via REST). Postcodes locales = free. Resto de USA =
-// $13.65 flat. Fase 4 podrá reemplazar por Google Distance Matrix.
+// Fase 3a: shipping calculado server-side (autoritativo). Postcodes locales
+// = free. Resto de USA = $13.65 flat. Fase 4 puede reemplazar por Google
+// Distance Matrix sin cambiar el contrato del endpoint.
 const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28174'])
 const USA_FLAT_RATE = 13.65
 
 function calcShipping(postcode: string, country: string) {
   const pc = (postcode || '').trim().split('-')[0]
   const cc = (country || '').trim().toUpperCase()
-  if (cc !== 'US') return null // no international today
+  if (cc !== 'US') return null
   if (LOCAL_POSTCODES.has(pc)) {
-    return { method_id: 'free_shipping', method_title: 'Free Local Shipping', total: '0.00' }
+    return { method_id: 'free_shipping', method_title: 'Free Local Shipping', cost: 0 }
   }
-  return { method_id: 'flat_rate', method_title: 'USA Shipping', total: USA_FLAT_RATE.toFixed(2) }
-}
-
-let productsCache: { at: number; bySlug: Map<string, { id: number; type: string }> } | null = null
-const CACHE_MS = 60_000
-
-// IONOS/mod_security bloquea el User-Agent default de node-fetch, dando 401
-// aunque las credenciales sean válidas. Mandamos uno realista y usamos Basic
-// Auth (via el header, que sobrevive gracias al fix del .htaccess).
-function wcHeaders(key: string, secret: string): Record<string, string> {
-  return {
-    Authorization: 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64'),
-    Accept: 'application/json',
-    'User-Agent': 'HighOctaneCheckout/1.0 (+netlify-function)',
-  }
-}
-
-async function loadProducts(wcBase: string, key: string, secret: string) {
-  const now = Date.now()
-  if (productsCache && now - productsCache.at < CACHE_MS) return productsCache.bySlug
-
-  const res = await fetch(`${wcBase}/wp-json/wc/v3/products?per_page=100&status=any`, {
-    headers: wcHeaders(key, secret),
-  })
-  if (!res.ok) throw new Error(`wc products fetch failed: ${res.status} ${(await res.text()).slice(0, 200)}`)
-  const list = (await res.json()) as Array<{ id: number; slug: string; type: string; status: string }>
-  const bySlug = new Map(list.map((p) => [p.slug, { id: p.id, type: p.type }]))
-  productsCache = { at: now, bySlug }
-  return bySlug
+  return { method_id: 'flat_rate', method_title: 'USA Shipping', cost: USA_FLAT_RATE }
 }
 
 function sanitizeAddr(a: Addr): Addr {
@@ -94,8 +68,8 @@ function sanitizeAddr(a: Addr): Addr {
 }
 
 export const handler: Handler = async (event) => {
-  const { WC_URL, WC_KEY, WC_SECRET } = process.env
-  if (!WC_URL || !WC_KEY || !WC_SECRET) {
+  const { WP_WAITLIST_URL, WAITLIST_SHARED_SECRET } = process.env
+  if (!WP_WAITLIST_URL || !WAITLIST_SHARED_SECRET) {
     return { statusCode: 500, body: JSON.stringify({ error: 'server_misconfigured' }) }
   }
   if (event.httpMethod !== 'POST') {
@@ -120,79 +94,60 @@ export const handler: Handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'invalid_billing' }) }
   }
 
+  const cleanBilling = sanitizeAddr(billing)
+  const cleanShipping = sanitizeAddr(shipping || billing)
+
+  const ship = calcShipping(cleanShipping.postcode, cleanShipping.country)
+  if (!ship) {
+    return { statusCode: 400, body: JSON.stringify({ error: 'shipping_unavailable_country' }) }
+  }
+
+  // El plugin vive en la misma raíz de WP que /waitlist — derivamos su URL.
+  const pluginBase = WP_WAITLIST_URL.replace(/\/waitlist\/?$/, '')
+  const createOrderUrl = `${pluginBase}/create-order`
+
+  const wpPayload = {
+    items: items.map((it) => ({
+      slug: (it.slug || '').trim().toLowerCase(),
+      qty: Math.max(1, Math.min(20, Math.floor(it.qty))),
+    })),
+    email: email.trim().toLowerCase(),
+    billing: { ...cleanBilling, phone: cleanBilling.phone || '' },
+    shipping: cleanShipping,
+    shipping_method_id: ship.method_id,
+    shipping_title: ship.method_title,
+    shipping_cost: ship.cost,
+    return_base: (returnBase || '').slice(0, 200),
+  }
+
   try {
-    const bySlug = await loadProducts(WC_URL, WC_KEY, WC_SECRET)
-
-    const line_items: Array<{ product_id: number; quantity: number }> = []
-    for (const it of items) {
-      const p = bySlug.get(it.slug)
-      if (!p) {
-        return { statusCode: 400, body: JSON.stringify({ error: 'unknown_product', slug: it.slug }) }
-      }
-      // Bloqueamos merch todavía en draft para evitar ventas prematuras.
-      // (WC de todas formas rechazaría un product oculto, pero mejor decirle al cliente.)
-      const qty = Math.max(1, Math.min(20, Math.floor(it.qty)))
-      line_items.push({ product_id: p.id, quantity: qty })
-    }
-
-    const cleanBilling = { ...sanitizeAddr(billing), email: email.trim().toLowerCase() }
-    const cleanShipping = shipping ? sanitizeAddr(shipping) : sanitizeAddr(billing)
-
-    const shipLine = calcShipping(cleanShipping.postcode, cleanShipping.country)
-    if (!shipLine) {
-      return { statusCode: 400, body: JSON.stringify({ error: 'shipping_unavailable_country' }) }
-    }
-
-    const orderBody = {
-      payment_method: 'woocommerce_payments',
-      payment_method_title: 'Credit Card',
-      set_paid: false,
-      status: 'pending',
-      billing: cleanBilling,
-      shipping: cleanShipping,
-      line_items,
-      shipping_lines: [shipLine],
-      meta_data: [
-        { key: '_hoc_source', value: 'netlify-checkout' },
-        { key: '_hoc_return_base', value: (returnBase || '').slice(0, 200) },
-      ],
-    }
-
-    const res = await fetch(`${WC_URL}/wp-json/wc/v3/orders`, {
+    const res = await fetch(createOrderUrl, {
       method: 'POST',
-      headers: { ...wcHeaders(WC_KEY, WC_SECRET), 'Content-Type': 'application/json' },
-      body: JSON.stringify(orderBody),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-HOC-Secret': WAITLIST_SHARED_SECRET,
+      },
+      body: JSON.stringify(wpPayload),
     })
 
     const text = await res.text()
     if (!res.ok) {
       return {
         statusCode: 502,
-        body: JSON.stringify({ error: 'wc_order_failed', status: res.status, body: text.slice(0, 600) }),
+        body: JSON.stringify({ error: 'upstream_error', status: res.status, body: text.slice(0, 500) }),
       }
     }
 
-    const order = JSON.parse(text) as {
-      id: number
-      order_key: string
-      status: string
-      total: string
-      shipping_total: string
-      payment_url: string
-    }
-
-    // Añadimos ?return_to= al payment_url para que el frontend sepa a dónde volver.
-    // WooPayments respeta el redirect después del pago vía la meta de la orden;
-    // el fallback si algo raro pasa es que caiga en el WC thank-you page.
+    const data = JSON.parse(text)
     return {
       statusCode: 200,
       body: JSON.stringify({
         ok: true,
-        order_id: order.id,
-        order_key: order.order_key,
-        total: order.total,
-        shipping_total: order.shipping_total,
-        payment_url: order.payment_url,
+        order_id: data.order_id,
+        order_key: data.order_key,
+        total: data.total,
+        shipping_total: data.shipping_total,
+        payment_url: data.payment_url,
       }),
     }
   } catch (err) {

@@ -54,12 +54,25 @@ function calcShipping(postcode: string, country: string) {
 let productsCache: { at: number; bySlug: Map<string, { id: number; type: string }> } | null = null
 const CACHE_MS = 60_000
 
-async function loadProducts(wcBase: string, qs: string) {
+// IONOS/mod_security bloquea el User-Agent default de node-fetch, dando 401
+// aunque las credenciales sean válidas. Mandamos uno realista y usamos Basic
+// Auth (via el header, que sobrevive gracias al fix del .htaccess).
+function wcHeaders(key: string, secret: string): Record<string, string> {
+  return {
+    Authorization: 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64'),
+    Accept: 'application/json',
+    'User-Agent': 'HighOctaneCheckout/1.0 (+netlify-function)',
+  }
+}
+
+async function loadProducts(wcBase: string, key: string, secret: string) {
   const now = Date.now()
   if (productsCache && now - productsCache.at < CACHE_MS) return productsCache.bySlug
 
-  const res = await fetch(`${wcBase}/wp-json/wc/v3/products?per_page=100&status=any&${qs}`)
-  if (!res.ok) throw new Error(`wc products fetch failed: ${res.status}`)
+  const res = await fetch(`${wcBase}/wp-json/wc/v3/products?per_page=100&status=any`, {
+    headers: wcHeaders(key, secret),
+  })
+  if (!res.ok) throw new Error(`wc products fetch failed: ${res.status} ${(await res.text()).slice(0, 200)}`)
   const list = (await res.json()) as Array<{ id: number; slug: string; type: string; status: string }>
   const bySlug = new Map(list.map((p) => [p.slug, { id: p.id, type: p.type }]))
   productsCache = { at: now, bySlug }
@@ -83,18 +96,7 @@ function sanitizeAddr(a: Addr): Addr {
 export const handler: Handler = async (event) => {
   const { WC_URL, WC_KEY, WC_SECRET } = process.env
   if (!WC_URL || !WC_KEY || !WC_SECRET) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({
-        error: 'server_misconfigured',
-        missing: {
-          WC_URL: !WC_URL,
-          WC_KEY: !WC_KEY,
-          WC_SECRET: !WC_SECRET,
-        },
-        node: process.version,
-      }),
-    }
+    return { statusCode: 500, body: JSON.stringify({ error: 'server_misconfigured' }) }
   }
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: JSON.stringify({ error: 'method_not_allowed' }) }
@@ -118,10 +120,8 @@ export const handler: Handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'invalid_billing' }) }
   }
 
-  const qs = new URLSearchParams({ consumer_key: WC_KEY, consumer_secret: WC_SECRET }).toString()
-
   try {
-    const bySlug = await loadProducts(WC_URL, qs)
+    const bySlug = await loadProducts(WC_URL, WC_KEY, WC_SECRET)
 
     const line_items: Array<{ product_id: number; quantity: number }> = []
     for (const it of items) {
@@ -158,9 +158,9 @@ export const handler: Handler = async (event) => {
       ],
     }
 
-    const res = await fetch(`${WC_URL}/wp-json/wc/v3/orders?${qs}`, {
+    const res = await fetch(`${WC_URL}/wp-json/wc/v3/orders`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...wcHeaders(WC_KEY, WC_SECRET), 'Content-Type': 'application/json' },
       body: JSON.stringify(orderBody),
     })
 

@@ -28,10 +28,14 @@ export const handler: Handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'missing_key' }) }
   }
 
-  const qs = new URLSearchParams({ consumer_key: WC_KEY, consumer_secret: WC_SECRET }).toString()
-
   try {
-    const res = await fetch(`${WC_URL}/wp-json/wc/v3/orders/${id}?${qs}`)
+    const res = await fetch(`${WC_URL}/wp-json/wc/v3/orders/${id}`, {
+      headers: {
+        Authorization: 'Basic ' + Buffer.from(`${WC_KEY}:${WC_SECRET}`).toString('base64'),
+        Accept: 'application/json',
+        'User-Agent': 'HighOctaneCheckout/1.0 (+netlify-function)',
+      },
+    })
     if (!res.ok) {
       return { statusCode: 404, body: JSON.stringify({ error: 'order_not_found' }) }
     }

@@ -83,7 +83,18 @@ function sanitizeAddr(a: Addr): Addr {
 export const handler: Handler = async (event) => {
   const { WC_URL, WC_KEY, WC_SECRET } = process.env
   if (!WC_URL || !WC_KEY || !WC_SECRET) {
-    return { statusCode: 500, body: JSON.stringify({ error: 'server_misconfigured' }) }
+    return {
+      statusCode: 500,
+      body: JSON.stringify({
+        error: 'server_misconfigured',
+        missing: {
+          WC_URL: !WC_URL,
+          WC_KEY: !WC_KEY,
+          WC_SECRET: !WC_SECRET,
+        },
+        node: process.version,
+      }),
+    }
   }
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: JSON.stringify({ error: 'method_not_allowed' }) }

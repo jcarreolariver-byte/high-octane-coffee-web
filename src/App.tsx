@@ -9,6 +9,8 @@ import CoffeeProduct from './pages/CoffeeProduct'
 import MerchShop from './pages/MerchShop'
 import MerchProduct from './pages/MerchProduct'
 import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import OrderSuccess from './pages/OrderSuccess'
 import HeroPreview from './pages/HeroPreview'
 import HeroPreviewJourney from './pages/HeroPreviewJourney'
 import { CartProvider } from './lib/cart'
@@ -69,6 +71,8 @@ export default function App() {
           <Route path="/merch" element={<MerchShop />} />
           <Route path="/merch/:slug" element={<MerchProduct />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order/success/:id" element={<OrderSuccess />} />
           <Route path="/preview/hero-magazine" element={<HeroPreview />} />
           <Route path="/preview/hero-journey" element={<HeroPreviewJourney />} />
           <Route path="*" element={<Home />} />

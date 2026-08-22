@@ -1,3 +1,6 @@
-/api/waitlist  /.netlify/functions/waitlist  200!
-/api/products  /.netlify/functions/products  200!
-/*             /index.html                    200
+/api/waitlist       /.netlify/functions/waitlist      200!
+/api/products       /.netlify/functions/products      200!
+/api/create-order   /.netlify/functions/create-order  200!
+/api/order/:id      /.netlify/functions/order/:id     200!
+/*                  /index.html                        200
+

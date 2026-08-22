@@ -10,15 +10,4 @@
 [functions]
   node_bundler = "esbuild"
 
-# SPA fallback so React Router owns client-side routes,
-# but /api/* is rewritten to Netlify Functions.
-[[redirects]]
-  from = "/api/waitlist"
-  to = "/.netlify/functions/waitlist"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# Redirects live in public/_redirects (portable Vite+Netlify pattern).

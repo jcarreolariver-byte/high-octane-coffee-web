@@ -29,7 +29,9 @@ export default function Checkout() {
       mode: 'payment',
       amount: initialAmountCents,
       currency: 'usd',
-      paymentMethodTypes: ['card'],
+      locale: 'en',
+      // Sin `paymentMethodTypes` para que Stripe muestre lo habilitado en la
+      // cuenta (card + Apple Pay + Google Pay, según browser/device).
       appearance: {
         theme: 'stripe',
         variables: {

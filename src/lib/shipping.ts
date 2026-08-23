@@ -59,7 +59,12 @@ export type ShippingQuote =
   | { available: true; free: boolean; cost: number; label: string }
   | { available: false; reason: string }
 
-export function quoteShipping(postcode: string, country = 'US', totalQty = 1): ShippingQuote {
+export function quoteShipping(
+  postcode: string,
+  country = 'US',
+  totalQty = 1,
+  distanceMiles?: number,
+): ShippingQuote {
   const pc = (postcode || '').trim().split('-')[0]
   const cc = (country || '').trim().toUpperCase()
   if (cc !== 'US') {
@@ -68,7 +73,17 @@ export function quoteShipping(postcode: string, country = 'US', totalQty = 1): S
   if (!pc || pc.length < 5) {
     return { available: false, reason: 'Enter a valid US ZIP code.' }
   }
-  if (LOCAL_POSTCODES.has(pc)) {
+  // Preferimos distancia real (viene de Google Places → Haversine) cuando
+  // está disponible. Si no, caemos a la lista de postcodes locales conocidos.
+  if (typeof distanceMiles === 'number' && distanceMiles <= 10) {
+    return {
+      available: true,
+      free: true,
+      cost: 0,
+      label: `Free Local Delivery (${distanceMiles.toFixed(1)} mi from Monroe)`,
+    }
+  }
+  if (typeof distanceMiles !== 'number' && LOCAL_POSTCODES.has(pc)) {
     return { available: true, free: true, cost: 0, label: 'Free Local Shipping (Monroe area)' }
   }
   const { boxes, cost } = packBoxes(totalQty)

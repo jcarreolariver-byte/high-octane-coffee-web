@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
@@ -7,6 +7,7 @@ import { Reveal, Banner, StarRule } from '@/components/ui'
 import { formatUSD, useCart } from '@/lib/cart'
 import { quoteShipping } from '@/lib/shipping'
 import { getStripe } from '@/lib/stripe'
+import { loadGoogleMaps, isGoogleMapsAvailable, MONROE_NC, haversineMiles, pickComponent } from '@/lib/google-maps'
 
 const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY']
 
@@ -94,11 +95,89 @@ function CheckoutInner() {
   const [state, setState] = useState('NC')
   const [postcode, setPostcode] = useState('')
   const [phone, setPhone] = useState('')
+  const [distanceMiles, setDistanceMiles] = useState<number | undefined>(undefined)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const address1Ref = useRef<HTMLInputElement | null>(null)
+  // Track cuál postcode vino del autocomplete — para invalidar la distancia
+  // sólo cuando el usuario edita a mano, no cuando Google la fijó.
+  const lastAutoPostcodeRef = useRef<string | null>(null)
 
   const totalQty = useMemo(() => lines.reduce((s, l) => s + l.qty, 0), [lines])
-  const ship = useMemo(() => quoteShipping(postcode, 'US', totalQty), [postcode, totalQty])
+  const ship = useMemo(
+    () => quoteShipping(postcode, 'US', totalQty, distanceMiles),
+    [postcode, totalQty, distanceMiles],
+  )
+
+  // Google Places Autocomplete — attach al input de Street Address.
+  // Al seleccionar una dirección, auto-fill de city/state/zip y calc de
+  // distancia real desde Monroe con Haversine (JS puro, sin Distance
+  // Matrix API). Si no hay API key configurada, no hace nada.
+  useEffect(() => {
+    if (!isGoogleMapsAvailable()) return
+    let ac: any = null
+    let cancelled = false
+
+    loadGoogleMaps().then((maps: any) => {
+      if (cancelled || !maps || !address1Ref.current) return
+      ac = new maps.places.Autocomplete(address1Ref.current, {
+        fields: ['address_components', 'geometry', 'formatted_address'],
+        componentRestrictions: { country: 'us' },
+        types: ['address'],
+      })
+      ac.addListener('place_changed', () => {
+        const place = ac.getPlace()
+        if (!place?.address_components) return
+
+        const streetNumber = pickComponent(place.address_components, 'street_number')
+        const route = pickComponent(place.address_components, 'route')
+        const line1 = [streetNumber, route].filter(Boolean).join(' ').trim()
+        const cityName =
+          pickComponent(place.address_components, 'locality') ||
+          pickComponent(place.address_components, 'sublocality') ||
+          pickComponent(place.address_components, 'postal_town')
+        const stateShort = pickComponent(place.address_components, 'administrative_area_level_1', true)
+        const zip = pickComponent(place.address_components, 'postal_code')
+
+        if (line1) setAddress1(line1)
+        if (cityName) setCity(cityName)
+        if (stateShort) setState(stateShort)
+        if (zip) {
+          setPostcode(zip)
+          lastAutoPostcodeRef.current = zip
+        }
+
+        if (place.geometry?.location) {
+          const lat =
+            typeof place.geometry.location.lat === 'function'
+              ? place.geometry.location.lat()
+              : place.geometry.location.lat
+          const lng =
+            typeof place.geometry.location.lng === 'function'
+              ? place.geometry.location.lng()
+              : place.geometry.location.lng
+          setDistanceMiles(haversineMiles(MONROE_NC, { lat, lng }))
+        } else {
+          setDistanceMiles(undefined)
+        }
+      })
+    })
+
+    return () => {
+      cancelled = true
+      // Google no expone remove listener elegantemente en Autocomplete;
+      // basta con quitar el .pac-container que crea si estorbara al desmontar.
+    }
+  }, [])
+
+  // Si el usuario edita el ZIP a mano después del autocomplete (no lo trajo
+  // Google en la última selección), invalidamos la distancia — la lógica
+  // cae al fallback de postcode-list.
+  useEffect(() => {
+    if (postcode !== lastAutoPostcodeRef.current) {
+      setDistanceMiles(undefined)
+    }
+  }, [postcode])
   const shipCost = ship.available ? ship.cost : 0
   const taxPreview = state === 'NC' ? Number((subtotal * 0.0675).toFixed(2)) : 0
   const totalPreview = subtotal + shipCost + taxPreview
@@ -155,6 +234,7 @@ function CheckoutInner() {
         phone: phone.trim(),
       },
       returnBase: window.location.origin,
+      distanceMiles, // opcional — Google Places → Haversine
     }
 
     let orderData: { order_id: number; order_key: string; payment_url: string }
@@ -255,7 +335,16 @@ function CheckoutInner() {
                 </Field>
               </div>
               <Field label="Street Address" required>
-                <input type="text" value={address1} onChange={(e) => setAddress1(e.target.value)} required autoComplete="address-line1" className={inputCls} />
+                <input
+                  ref={address1Ref}
+                  type="text"
+                  value={address1}
+                  onChange={(e) => setAddress1(e.target.value)}
+                  required
+                  autoComplete="address-line1"
+                  placeholder={isGoogleMapsAvailable() ? 'Start typing your address…' : ''}
+                  className={inputCls}
+                />
               </Field>
               <Field label="Apartment / Suite (optional)">
                 <input type="text" value={address2} onChange={(e) => setAddress2(e.target.value)} autoComplete="address-line2" className={inputCls} />

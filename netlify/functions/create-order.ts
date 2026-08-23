@@ -33,6 +33,7 @@ type Payload = {
   billing: Addr
   shipping?: Addr
   returnBase: string
+  distanceMiles?: number  // Google Places → Haversine (frontend)
 }
 
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -40,6 +41,8 @@ const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // Fase 3a: shipping calculado server-side (autoritativo). Postcodes locales
 // = free. Resto de USA = USPS Flat Rate Boxes con empaque óptimo multi-caja.
 // Fase 4 puede reemplazar por Google Distance Matrix sin cambiar el contrato.
+// Postcodes locales conocidos — fallback cuando el cliente no viene de
+// Google Places (no tenemos distance_miles). Cubre la zona core de Monroe.
 const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28174'])
 const BOX_SMALL_CAP = 2
 const BOX_SMALL_COST = 13.65
@@ -85,11 +88,25 @@ function boxLabel(boxes: string[]): string {
     .join(' + ')
 }
 
-function calcShipping(postcode: string, country: string, totalQty: number) {
+function calcShipping(
+  postcode: string,
+  country: string,
+  totalQty: number,
+  distanceMiles?: number,
+) {
   const pc = (postcode || '').trim().split('-')[0]
   const cc = (country || '').trim().toUpperCase()
   if (cc !== 'US') return null
-  if (LOCAL_POSTCODES.has(pc)) {
+  // Preferimos distancia real cuando el cliente la envía (viene de Google
+  // Places en el frontend). Sanity check: número positivo, cap alto.
+  if (typeof distanceMiles === 'number' && distanceMiles >= 0 && distanceMiles <= 5000 && distanceMiles <= 10) {
+    return {
+      method_id: 'free_shipping',
+      method_title: `Free Local Delivery (${distanceMiles.toFixed(1)} mi)`,
+      cost: 0,
+    }
+  }
+  if (typeof distanceMiles !== 'number' && LOCAL_POSTCODES.has(pc)) {
     return { method_id: 'free_shipping', method_title: 'Free Local Shipping', cost: 0 }
   }
   const { boxes, cost } = packBoxes(totalQty)
@@ -126,7 +143,7 @@ export const handler: Handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'invalid_json' }) }
   }
 
-  const { items, email, billing, shipping, returnBase } = payload
+  const { items, email, billing, shipping, returnBase, distanceMiles } = payload
   if (!Array.isArray(items) || items.length === 0) {
     return { statusCode: 400, body: JSON.stringify({ error: 'empty_cart' }) }
   }
@@ -144,7 +161,7 @@ export const handler: Handler = async (event) => {
     (s, it) => s + Math.max(1, Math.min(50, Math.floor(it.qty))),
     0,
   )
-  const ship = calcShipping(cleanShipping.postcode, cleanShipping.country, totalQty)
+  const ship = calcShipping(cleanShipping.postcode, cleanShipping.country, totalQty, distanceMiles)
   if (!ship) {
     return { statusCode: 400, body: JSON.stringify({ error: 'shipping_unavailable_country' }) }
   }

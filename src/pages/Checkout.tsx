@@ -30,8 +30,11 @@ export default function Checkout() {
       amount: initialAmountCents,
       currency: 'usd',
       locale: 'en',
-      // Sin `paymentMethodTypes` para que Stripe muestre lo habilitado en la
-      // cuenta (card + Apple Pay + Google Pay, según browser/device).
+      // Restringimos a 'card' para que coincida con el server-side (Create_Intention
+      // arma el intent con payment_method_types: ['card']). Apple Pay + Google Pay
+      // se consideran "card" en Stripe — siguen apareciendo cuando el browser los
+      // soporta. Los redirect-based (Klarna/Affirm/etc.) quedan ocultos.
+      paymentMethodTypes: ['card'],
       appearance: {
         theme: 'stripe',
         variables: {

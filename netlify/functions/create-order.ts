@@ -141,7 +141,7 @@ export const handler: Handler = async (event) => {
   const cleanShipping = sanitizeAddr(shipping || billing)
 
   const totalQty = items.reduce(
-    (s, it) => s + Math.max(1, Math.min(20, Math.floor(it.qty))),
+    (s, it) => s + Math.max(1, Math.min(50, Math.floor(it.qty))),
     0,
   )
   const ship = calcShipping(cleanShipping.postcode, cleanShipping.country, totalQty)
@@ -156,7 +156,7 @@ export const handler: Handler = async (event) => {
   const wpPayload = {
     items: items.map((it) => ({
       slug: (it.slug || '').trim().toLowerCase(),
-      qty: Math.max(1, Math.min(20, Math.floor(it.qty))),
+      qty: Math.max(1, Math.min(50, Math.floor(it.qty))),
     })),
     email: email.trim().toLowerCase(),
     billing: { ...cleanBilling, phone: cleanBilling.phone || '' },

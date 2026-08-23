@@ -38,14 +38,52 @@ type Payload = {
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Fase 3a: shipping calculado server-side (autoritativo). Postcodes locales
-// = free. Resto de USA = USPS Flat Rate Box según cantidad de bolsas.
+// = free. Resto de USA = USPS Flat Rate Boxes con empaque óptimo multi-caja.
 // Fase 4 puede reemplazar por Google Distance Matrix sin cambiar el contrato.
 const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28174'])
-const USA_TIERS = [
-  { maxQty: 2, cost: 13.65, title: 'USPS Small Flat Rate' },
-  { maxQty: 5, cost: 24.8, title: 'USPS Medium Flat Rate' },
-  { maxQty: Infinity, cost: 34.0, title: 'USPS Large Flat Rate' },
-]
+const BOX_SMALL_CAP = 2
+const BOX_SMALL_COST = 13.65
+const BOX_MEDIUM_CAP = 5
+const BOX_MEDIUM_COST = 24.8
+const BOX_LARGE_CAP = 10
+const BOX_LARGE_COST = 34.0
+
+function packBoxes(qty: number): { boxes: string[]; cost: number } {
+  const boxes: string[] = []
+  let cost = 0
+  let rem = Math.max(0, qty)
+
+  const numLarge = Math.floor(rem / BOX_LARGE_CAP)
+  for (let i = 0; i < numLarge; i++) {
+    boxes.push('Large')
+    cost += BOX_LARGE_COST
+  }
+  rem -= numLarge * BOX_LARGE_CAP
+
+  if (rem === 0) {
+    /* nothing extra */
+  } else if (rem <= BOX_SMALL_CAP) {
+    boxes.push('Small')
+    cost += BOX_SMALL_COST
+  } else if (rem <= BOX_MEDIUM_CAP) {
+    boxes.push('Medium')
+    cost += BOX_MEDIUM_COST
+  } else {
+    boxes.push('Large')
+    cost += BOX_LARGE_COST
+  }
+  return { boxes, cost: Number(cost.toFixed(2)) }
+}
+
+function boxLabel(boxes: string[]): string {
+  if (boxes.length === 1) return `USPS ${boxes[0]} Flat Rate`
+  const counts: Record<string, number> = {}
+  for (const b of boxes) counts[b] = (counts[b] || 0) + 1
+  return (['Large', 'Medium', 'Small'] as const)
+    .filter((n) => counts[n])
+    .map((n) => `${counts[n]}× ${n}`)
+    .join(' + ')
+}
 
 function calcShipping(postcode: string, country: string, totalQty: number) {
   const pc = (postcode || '').trim().split('-')[0]
@@ -54,8 +92,8 @@ function calcShipping(postcode: string, country: string, totalQty: number) {
   if (LOCAL_POSTCODES.has(pc)) {
     return { method_id: 'free_shipping', method_title: 'Free Local Shipping', cost: 0 }
   }
-  const tier = USA_TIERS.find((t) => totalQty <= t.maxQty)!
-  return { method_id: 'flat_rate', method_title: tier.title, cost: tier.cost }
+  const { boxes, cost } = packBoxes(totalQty)
+  return { method_id: 'flat_rate', method_title: boxLabel(boxes), cost }
 }
 
 function sanitizeAddr(a: Addr): Addr {

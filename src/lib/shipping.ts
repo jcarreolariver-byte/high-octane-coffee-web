@@ -4,15 +4,56 @@
 
 const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28174'])
 
-// USPS Flat Rate Boxes — 1 bolsa de café pesa ~12oz, y el cliente escoge
-// el tamaño de caja según cuántas bolsas caben.
-// (Los merch todavía viven en draft; cuando se lancen posiblemente necesiten
-// su propia tabla — por ahora contamos todos los items como si fueran cafés.)
-const USA_TIERS = [
-  { maxQty: 2, cost: 13.65, label: 'USPS Small Flat Rate' },   // 1–2 bags
-  { maxQty: 5, cost: 24.8,  label: 'USPS Medium Flat Rate' },  // 3–5 bags
-  { maxQty: Infinity, cost: 34.0, label: 'USPS Large Flat Rate' }, // 6+ bags
-]
+// USPS Flat Rate Boxes. Capacidad en bolsas de café de 12oz, precio unitario.
+// El cliente empaca óptimamente: primero Larges completas, luego la caja
+// más chica que quepa el resto. Este código replica esa lógica.
+const BOX_SMALL  = { name: 'Small' as const,  cap: 2,  cost: 13.65 }
+const BOX_MEDIUM = { name: 'Medium' as const, cap: 5,  cost: 24.8 }
+const BOX_LARGE  = { name: 'Large' as const,  cap: 10, cost: 34.0 }
+
+/** Empaque mínimo-costo para USPS Flat Rate Boxes. */
+export function packBoxes(qty: number): { boxes: ('Small' | 'Medium' | 'Large')[]; cost: number } {
+  const boxes: ('Small' | 'Medium' | 'Large')[] = []
+  let cost = 0
+  let rem = Math.max(0, qty)
+
+  // Llenamos Larges completas primero — es la $/bolsa más eficiente en volumen.
+  const numLarge = Math.floor(rem / BOX_LARGE.cap)
+  for (let i = 0; i < numLarge; i++) {
+    boxes.push(BOX_LARGE.name)
+    cost += BOX_LARGE.cost
+  }
+  rem -= numLarge * BOX_LARGE.cap
+
+  // Ahora rem ∈ [0, 9]. Pick la caja más chica que quepa.
+  if (rem === 0) {
+    /* nothing extra */
+  } else if (rem <= BOX_SMALL.cap) {
+    boxes.push(BOX_SMALL.name)
+    cost += BOX_SMALL.cost
+  } else if (rem <= BOX_MEDIUM.cap) {
+    boxes.push(BOX_MEDIUM.name)
+    cost += BOX_MEDIUM.cost
+  } else {
+    // 6–9 sobrantes: 1 Large adicional es más barata que Medium + Small.
+    boxes.push(BOX_LARGE.name)
+    cost += BOX_LARGE.cost
+  }
+
+  return { boxes, cost: Number(cost.toFixed(2)) }
+}
+
+/** Etiqueta legible: "2× Large + 1× Small" o "USPS Small Flat Rate". */
+export function boxLabel(boxes: ('Small' | 'Medium' | 'Large')[]): string {
+  if (boxes.length === 0) return 'USPS Flat Rate'
+  if (boxes.length === 1) return `USPS ${boxes[0]} Flat Rate`
+  const counts = boxes.reduce<Record<string, number>>((a, b) => ({ ...a, [b]: (a[b] || 0) + 1 }), {})
+  const order: Array<'Large' | 'Medium' | 'Small'> = ['Large', 'Medium', 'Small']
+  return order
+    .filter((n) => counts[n])
+    .map((n) => `${counts[n]}× ${n}`)
+    .join(' + ')
+}
 
 export type ShippingQuote =
   | { available: true; free: boolean; cost: number; label: string }
@@ -30,6 +71,6 @@ export function quoteShipping(postcode: string, country = 'US', totalQty = 1): S
   if (LOCAL_POSTCODES.has(pc)) {
     return { available: true, free: true, cost: 0, label: 'Free Local Shipping (Monroe area)' }
   }
-  const tier = USA_TIERS.find((t) => totalQty <= t.maxQty)!
-  return { available: true, free: false, cost: tier.cost, label: tier.label }
+  const { boxes, cost } = packBoxes(totalQty)
+  return { available: true, free: false, cost, label: boxLabel(boxes) }
 }

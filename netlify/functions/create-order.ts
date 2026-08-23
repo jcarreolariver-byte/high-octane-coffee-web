@@ -38,19 +38,24 @@ type Payload = {
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Fase 3a: shipping calculado server-side (autoritativo). Postcodes locales
-// = free. Resto de USA = $13.65 flat. Fase 4 puede reemplazar por Google
-// Distance Matrix sin cambiar el contrato del endpoint.
+// = free. Resto de USA = USPS Flat Rate Box según cantidad de bolsas.
+// Fase 4 puede reemplazar por Google Distance Matrix sin cambiar el contrato.
 const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28174'])
-const USA_FLAT_RATE = 13.65
+const USA_TIERS = [
+  { maxQty: 2, cost: 13.65, title: 'USPS Small Flat Rate' },
+  { maxQty: 5, cost: 24.8, title: 'USPS Medium Flat Rate' },
+  { maxQty: Infinity, cost: 34.0, title: 'USPS Large Flat Rate' },
+]
 
-function calcShipping(postcode: string, country: string) {
+function calcShipping(postcode: string, country: string, totalQty: number) {
   const pc = (postcode || '').trim().split('-')[0]
   const cc = (country || '').trim().toUpperCase()
   if (cc !== 'US') return null
   if (LOCAL_POSTCODES.has(pc)) {
     return { method_id: 'free_shipping', method_title: 'Free Local Shipping', cost: 0 }
   }
-  return { method_id: 'flat_rate', method_title: 'USA Shipping', cost: USA_FLAT_RATE }
+  const tier = USA_TIERS.find((t) => totalQty <= t.maxQty)!
+  return { method_id: 'flat_rate', method_title: tier.title, cost: tier.cost }
 }
 
 function sanitizeAddr(a: Addr): Addr {
@@ -97,7 +102,11 @@ export const handler: Handler = async (event) => {
   const cleanBilling = sanitizeAddr(billing)
   const cleanShipping = sanitizeAddr(shipping || billing)
 
-  const ship = calcShipping(cleanShipping.postcode, cleanShipping.country)
+  const totalQty = items.reduce(
+    (s, it) => s + Math.max(1, Math.min(20, Math.floor(it.qty))),
+    0,
+  )
+  const ship = calcShipping(cleanShipping.postcode, cleanShipping.country, totalQty)
   if (!ship) {
     return { statusCode: 400, body: JSON.stringify({ error: 'shipping_unavailable_country' }) }
   }

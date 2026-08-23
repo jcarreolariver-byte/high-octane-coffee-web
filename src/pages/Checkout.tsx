@@ -23,7 +23,8 @@ export default function Checkout() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const ship = useMemo(() => quoteShipping(postcode, 'US'), [postcode])
+  const totalQty = useMemo(() => lines.reduce((s, l) => s + l.qty, 0), [lines])
+  const ship = useMemo(() => quoteShipping(postcode, 'US', totalQty), [postcode, totalQty])
   const shipCost = ship.available ? ship.cost : 0
   const preTaxTotal = subtotal + shipCost
   // NC tax ≈ 6.75%; the server is authoritative — this is just a visual hint.

@@ -136,13 +136,15 @@ console.log(`✓ Wrote ${OUT}`)
 // ────────── Sitemap.xml ──────────
 // Sólo incluimos productos con status !== draft (los coming-soon quedan
 // fuera de Google hasta lanzarse). Rutas estáticas siempre listadas.
+// SITE_URL viene de la env (fallback a producción para no romper el sitemap).
+const SITE_URL = (process.env.VITE_SITE_URL || 'https://highoctaneco.com').replace(/\/+$/, '')
 const SITEMAP_OUT = resolve(REPO_ROOT, 'public/sitemap.xml')
 const STATIC_ROUTES = ['/', '/coffee', '/merch']
-const today = '2026-08-22' // Date.now no disponible en scripts de workflow; se re-genera en build
+const today = new Date().toISOString().slice(0, 10)
 const urls = [
-  ...STATIC_ROUTES.map((p) => ({ loc: `https://highoctaneco.com${p}`, priority: p === '/' ? '1.0' : '0.9' })),
-  ...coffees.map((c) => ({ loc: `https://highoctaneco.com/coffee/${c.slug}`, priority: '0.8' })),
-  ...merch.filter((m) => !m.comingSoon).map((m) => ({ loc: `https://highoctaneco.com/merch/${m.slug}`, priority: '0.7' })),
+  ...STATIC_ROUTES.map((p) => ({ loc: `${SITE_URL}${p}`, priority: p === '/' ? '1.0' : '0.9' })),
+  ...coffees.map((c) => ({ loc: `${SITE_URL}/coffee/${c.slug}`, priority: '0.8' })),
+  ...merch.filter((m) => !m.comingSoon).map((m) => ({ loc: `${SITE_URL}/merch/${m.slug}`, priority: '0.7' })),
 ]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

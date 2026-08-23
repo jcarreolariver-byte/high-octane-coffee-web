@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.3.2
+ * Version:     1.4.0
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -19,6 +19,121 @@ if (!defined('HOC_WAITLIST_SECRET')) {
 if (!defined('HOC_WAITLIST_LIST_ID')) {
     define('HOC_WAITLIST_LIST_ID', 4);
 }
+
+/* ============================================================
+ *  Email de aviso al café cuando alguien nuevo se suscribe al
+ *  waitlist. Requiere SMTP configurado (Brevo/FluentSMTP).
+ * ============================================================ */
+if (!defined('HOC_CAFE_NOTIFY_EMAIL')) {
+    define('HOC_CAFE_NOTIFY_EMAIL', get_option('admin_email'));
+}
+
+function hoc_notify_cafe_waitlist_signup($email, $product_name) {
+    $to      = HOC_CAFE_NOTIFY_EMAIL;
+    $product = $product_name ?: 'a Coming Soon item';
+    $subject = '🚀 New waitlist signup: ' . $product;
+    $list_id = defined('HOC_WAITLIST_LIST_ID') ? (int) HOC_WAITLIST_LIST_ID : 0;
+
+    $count = null;
+    if (class_exists('\\MailPoet\\API\\API') && $list_id) {
+        try {
+            $mp = \MailPoet\API\API::MP('v1');
+            $list = $mp->getList($list_id);
+            $count = $list['subscribers'] ?? null;
+        } catch (\Exception $e) { /* ignore */ }
+    }
+
+    $body  = "<html><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:#F7F1E5; padding:24px;\">";
+    $body .= "<table style=\"max-width:520px; margin:0 auto; background:#FEFCF6; border:2px solid rgba(25,21,18,0.12); padding:28px;\"><tr><td>";
+    $body .= "<div style=\"font-family: ui-monospace, Menlo, monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#1E4E2E;\">★ Waitlist Signup ★</div>";
+    $body .= "<h1 style=\"margin:12px 0 20px; font-size:22px; color:#191512;\">Someone new is interested in " . esc_html($product) . "</h1>";
+    $body .= "<p style=\"font-size:15px; color:#191512;\">📧 <strong>" . esc_html($email) . "</strong></p>";
+    if ($count !== null) {
+        $body .= "<p style=\"font-size:14px; color:#555;\">You now have <strong>" . (int) $count . "</strong> subscribers on the Coming Soon list.</p>";
+    }
+    $body .= "<p style=\"margin-top:24px;\"><a href=\"" . esc_url(admin_url('admin.php?page=mailpoet-subscribers')) . "\" style=\"display:inline-block; background:#1E4E2E; color:#F7F1E5; padding:12px 20px; text-decoration:none; font-family:ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:0.14em; font-size:12px;\">View subscribers →</a></p>";
+    $body .= "<hr style=\"margin:24px 0; border:none; border-top:1px dashed rgba(25,21,18,0.2);\"/>";
+    $body .= "<p style=\"font-size:11px; color:#999; font-family:ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:0.14em;\">High Octane Coffee · Waitlist notification</p>";
+    $body .= "</td></tr></table></body></html>";
+
+    $headers = ['Content-Type: text/html; charset=UTF-8'];
+    @wp_mail($to, $subject, $body, $headers);
+}
+
+/* ============================================================
+ *  WooCommerce email branding — inyectamos header/footer/CSS
+ *  para que los emails transaccionales luzcan como el sitio.
+ * ============================================================ */
+
+/** Header custom: verde brand + wordmark grande + logo. */
+add_action('woocommerce_email_header', function ($email_heading, $email) {
+    $site_url = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctaneco.com';
+    $logo_url = $site_url . '/img/logo.png';
+    ?>
+    <div style="background:#1E4E2E; padding:28px 0; text-align:center;">
+      <img src="<?php echo esc_url($logo_url); ?>" alt="High Octane Coffee" width="72" height="72" style="display:inline-block; border:0;"/>
+      <div style="font-family: 'Alfa Slab One', Georgia, serif; color:#F7F1E5; font-size:26px; letter-spacing:0.04em; margin-top:8px;">
+        HIGH OCTANE COFFEE
+      </div>
+      <div style="font-family: ui-monospace, Menlo, monospace; color:rgba(247,241,229,0.75); font-size:11px; letter-spacing:0.24em; text-transform:uppercase; margin-top:4px;">
+        100% Colombian · Monroe, NC
+      </div>
+    </div>
+    <div style="height:6px; background: repeating-linear-gradient(90deg, #1E4E2E 0 12px, transparent 12px 20px);"></div>
+    <div style="background:#FEFCF6; padding:32px 28px 8px;">
+      <h1 style="font-family: 'Alfa Slab One', Georgia, serif; font-size:26px; color:#191512; margin:0 0 8px; text-transform:uppercase; letter-spacing:0.02em;">
+        <?php echo esc_html($email_heading); ?>
+      </h1>
+      <div style="height:2px; background:#1E4E2E; width:80px; margin-bottom:20px;"></div>
+    </div>
+    <div style="background:#FEFCF6; padding:0 28px 24px;">
+    <?php
+}, 10, 2);
+
+/** Cerrar los divs del header y agregar footer brand. */
+add_action('woocommerce_email_footer', function () {
+    ?>
+    </div>
+    <div style="background:#191512; color:#F7F1E5; padding:24px 28px; text-align:center; font-family: ui-monospace, Menlo, monospace;">
+      <div style="font-size:11px; letter-spacing:0.24em; text-transform:uppercase; color:#1E4E2E;">★ Fuel Up Right ★</div>
+      <p style="font-size:12px; letter-spacing:0.06em; margin:12px 0 6px;">
+        High Octane Coffee, Creamery &amp; Eatery
+      </p>
+      <p style="font-size:11px; opacity:0.75; margin:0;">
+        Monroe, NC · Roasted in-house · Fresh every week
+      </p>
+      <p style="font-size:11px; opacity:0.6; margin:16px 0 0;">
+        &copy; <?php echo esc_html(date('Y')); ?> High Octane Coffee
+      </p>
+    </div>
+    <?php
+}, 10);
+
+/** Inyectar CSS custom en emails para tipografía + tabla de productos. */
+add_filter('woocommerce_email_styles', function ($css) {
+    $extra = '
+      body { background:#F7F1E5 !important; font-family: Georgia, serif !important; }
+      #wrapper { padding: 24px 0 !important; }
+      #template_container { border:2px solid rgba(25,21,18,0.12) !important; box-shadow:none !important; border-radius:0 !important; }
+      #template_header { background: transparent !important; border:0 !important; }
+      #template_header h1 { display:none !important; } /* replaced by our custom header */
+      #body_content, #body_content_inner { background:#FEFCF6 !important; color:#191512 !important; }
+      #body_content h1, #body_content h2, #body_content h3 {
+        font-family: "Alfa Slab One", Georgia, serif !important;
+        color: #191512 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      #body_content a { color:#1E4E2E !important; }
+      table.td { border-color: rgba(25,21,18,0.15) !important; }
+      table.td th, table.td td { border-color: rgba(25,21,18,0.12) !important; padding:12px 10px !important; }
+      table.td th { background:#F7F1E5 !important; font-family: ui-monospace, Menlo, monospace !important; text-transform:uppercase; font-size:11px; letter-spacing:0.14em; color:#191512 !important; }
+      #template_footer { background: transparent !important; }
+      #template_footer td { padding: 0 !important; }
+      .footer-text, #template_footer p { display:none !important; } /* replaced by our custom footer */
+    ';
+    return $css . "\n" . $extra;
+});
 
 /* ============================================================
  *  Filter — redirige el thank-you page al sitio nuevo cuando la
@@ -105,6 +220,7 @@ function hoc_waitlist_subscribe(WP_REST_Request $request) {
         } catch (\Exception $e) {
             $msg = $e->getMessage();
             if (stripos($msg, 'confirmation email failed') !== false) {
+                hoc_notify_cafe_waitlist_signup($email, $product_name);
                 return new WP_REST_Response(['ok' => true, 'email' => $email, 'product' => $product_name, 'warning' => 'confirmation_email_failed'], 200);
             }
             if (stripos($msg, 'already exists') !== false || stripos($msg, 'existing subscriber') !== false) {
@@ -114,6 +230,9 @@ function hoc_waitlist_subscribe(WP_REST_Request $request) {
                 throw $e;
             }
         }
+
+        // Notificamos al café — fire-and-forget, no bloquea la respuesta.
+        hoc_notify_cafe_waitlist_signup($email, $product_name);
 
         return new WP_REST_Response(['ok' => true, 'email' => $email, 'product' => $product_name], 200);
     } catch (\Exception $e) {

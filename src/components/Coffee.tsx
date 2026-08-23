@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Reveal, Banner, StarRule, Star } from './ui'
+import QuickAddButton from './QuickAddButton'
 import { coffees } from '@/lib/catalog'
 import { formatUSD } from '@/lib/cart'
 
@@ -27,8 +28,9 @@ export default function Coffee() {
             <Reveal key={c.slug} delay={(i % 6) * 0.06} className="flex flex-col items-center text-center">
               <Link
                 to={`/coffee/${c.slug}`}
-                className="group flex h-full w-full flex-col items-center focus:outline-none"
+                className="group relative flex h-full w-full flex-col items-center focus:outline-none"
               >
+                <QuickAddButton product={c} />
                 <div className="flex h-[clamp(230px,26vw,300px)] w-full items-end justify-center">
                   <img
                     src={c.img}

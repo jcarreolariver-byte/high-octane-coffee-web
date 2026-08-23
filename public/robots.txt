@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order/
+Disallow: /api/
+Disallow: /preview/
+
+Sitemap: https://highoctaneco.com/sitemap.xml

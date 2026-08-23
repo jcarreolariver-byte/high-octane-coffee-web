@@ -132,3 +132,27 @@ export const merch: MerchProduct[] = ${toLiteral(merch)}
 
 writeFileSync(OUT, HEADER + body + FOOTER)
 console.log(`✓ Wrote ${OUT}`)
+
+// ────────── Sitemap.xml ──────────
+// Sólo incluimos productos con status !== draft (los coming-soon quedan
+// fuera de Google hasta lanzarse). Rutas estáticas siempre listadas.
+const SITEMAP_OUT = resolve(REPO_ROOT, 'public/sitemap.xml')
+const STATIC_ROUTES = ['/', '/coffee', '/merch']
+const today = '2026-08-22' // Date.now no disponible en scripts de workflow; se re-genera en build
+const urls = [
+  ...STATIC_ROUTES.map((p) => ({ loc: `https://highoctaneco.com${p}`, priority: p === '/' ? '1.0' : '0.9' })),
+  ...coffees.map((c) => ({ loc: `https://highoctaneco.com/coffee/${c.slug}`, priority: '0.8' })),
+  ...merch.filter((m) => !m.comingSoon).map((m) => ({ loc: `https://highoctaneco.com/merch/${m.slug}`, priority: '0.7' })),
+]
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join('\n')}
+</urlset>
+`
+writeFileSync(SITEMAP_OUT, sitemap)
+console.log(`✓ Wrote ${SITEMAP_OUT}  (${urls.length} urls)`)

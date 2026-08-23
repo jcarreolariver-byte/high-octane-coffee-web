@@ -19,6 +19,36 @@ export default function Cart() {
           <StarRule className="mt-5 w-full max-w-xs" />
         </Reveal>
 
+        {/* Skeleton mientras hidratamos desde localStorage — evita flash de "empty" */}
+        {!hasHydrated && (
+          <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-[1.6fr_1fr]" aria-busy="true">
+            <div className="space-y-4">
+              {[0, 1].map((i) => (
+                <div key={i} className="flex items-start gap-4 border-2 border-ink/10 bg-white-2 p-4">
+                  <div className="h-24 w-20 shrink-0 animate-pulse bg-ink/10" />
+                  <div className="min-w-0 flex-1 space-y-2 py-1">
+                    <div className="h-4 w-2/3 animate-pulse bg-ink/10" />
+                    <div className="h-3 w-1/3 animate-pulse bg-ink/10" />
+                    <div className="mt-4 h-8 w-24 animate-pulse bg-ink/10" />
+                  </div>
+                  <div className="h-5 w-16 animate-pulse bg-ink/10" />
+                </div>
+              ))}
+            </div>
+            <aside>
+              <div className="border-2 border-ink/10 bg-white-2 p-6">
+                <div className="h-3 w-24 animate-pulse bg-ink/10" />
+                <div className="mt-6 space-y-3">
+                  <div className="h-3 w-full animate-pulse bg-ink/10" />
+                  <div className="h-3 w-full animate-pulse bg-ink/10" />
+                  <div className="h-3 w-2/3 animate-pulse bg-ink/10" />
+                </div>
+                <div className="mt-6 h-10 w-full animate-pulse bg-ink/10" />
+              </div>
+            </aside>
+          </div>
+        )}
+
         {hasHydrated && count === 0 && (
           <div className="mt-16 rounded-lg border-2 border-dashed border-ink/20 py-16 text-center">
             <p className="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-ink/50">Your cart is empty</p>

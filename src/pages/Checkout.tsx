@@ -1,14 +1,83 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
+import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
+import type { StripeElementsOptions } from '@stripe/stripe-js'
 import { Reveal, Banner, StarRule } from '@/components/ui'
 import { formatUSD, useCart } from '@/lib/cart'
 import { quoteShipping } from '@/lib/shipping'
+import { getStripe } from '@/lib/stripe'
 
 const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY']
 
+/**
+ * Wrapper que provee el contexto de Stripe Elements. Necesita un `amount`
+ * inicial (mode: 'payment' deferred) — usamos el subtotal del carrito. Después
+ * llamamos elements.update() cuando cambien shipping/tax para reflejar el total.
+ */
 export default function Checkout() {
+  const { subtotal, hasHydrated, count } = useCart()
+  const stripePromise = useMemo(() => getStripe(), [])
+
+  const initialAmountCents = Math.max(
+    50, // Stripe mínimo para USD
+    Math.round((subtotal || 30) * 100),
+  )
+
+  const options: StripeElementsOptions = useMemo(
+    () => ({
+      mode: 'payment',
+      amount: initialAmountCents,
+      currency: 'usd',
+      paymentMethodTypes: ['card'],
+      appearance: {
+        theme: 'stripe',
+        variables: {
+          colorPrimary: '#1E4E2E',
+          colorBackground: '#F7F1E5',
+          colorText: '#191512',
+          colorDanger: '#9b1c1c',
+          fontFamily: 'ui-monospace, Menlo, monospace',
+          spacingUnit: '4px',
+          borderRadius: '0px',
+        },
+        rules: {
+          '.Input': {
+            border: '2px solid rgba(25, 21, 18, 0.2)',
+            padding: '10px 12px',
+            fontSize: '14px',
+          },
+          '.Input:focus': { borderColor: '#1E4E2E', boxShadow: 'none' },
+          '.Label': {
+            fontFamily: 'ui-monospace, Menlo, monospace',
+            fontSize: '10px',
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: 'rgba(25, 21, 18, 0.55)',
+          },
+        },
+      },
+    }),
+    [initialAmountCents],
+  )
+
+  // Empty-cart guard — no montamos Elements si no hay nada que pagar
+  if (hasHydrated && count === 0) return <EmptyCart />
+
+  return (
+    <Elements stripe={stripePromise} options={options}>
+      <CheckoutInner />
+    </Elements>
+  )
+}
+
+/* ================================================================== */
+/*  Inner form — usa useElements / useStripe                          */
+/* ================================================================== */
+function CheckoutInner() {
   const navigate = useNavigate()
+  const stripe = useStripe()
+  const elements = useElements()
   const { lines, subtotal, count, hasHydrated } = useCart()
 
   const [email, setEmail] = useState('')
@@ -26,15 +95,21 @@ export default function Checkout() {
   const totalQty = useMemo(() => lines.reduce((s, l) => s + l.qty, 0), [lines])
   const ship = useMemo(() => quoteShipping(postcode, 'US', totalQty), [postcode, totalQty])
   const shipCost = ship.available ? ship.cost : 0
-  const preTaxTotal = subtotal + shipCost
-  // NC tax ≈ 6.75%; the server is authoritative — this is just a visual hint.
   const taxPreview = state === 'NC' ? Number((subtotal * 0.0675).toFixed(2)) : 0
-  const totalPreview = preTaxTotal + taxPreview
+  const totalPreview = subtotal + shipCost + taxPreview
+  const totalCents = Math.max(50, Math.round(totalPreview * 100))
 
-  const canSubmit =
-    hasHydrated &&
-    count > 0 &&
-    !submitting &&
+  // Cuando cambia el total, actualizamos Elements (necesario en mode:'payment' deferred)
+  useEffect(() => {
+    if (!elements) return
+    try {
+      elements.update({ amount: totalCents })
+    } catch {
+      /* first render before mount is fine */
+    }
+  }, [elements, totalCents])
+
+  const formValid =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
     firstName.trim() &&
     lastName.trim() &&
@@ -43,19 +118,25 @@ export default function Checkout() {
     state.trim() &&
     postcode.trim().length >= 5 &&
     ship.available
+  const canSubmit = hasHydrated && count > 0 && !submitting && stripe && elements && formValid
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!canSubmit) return
+    if (!stripe || !elements || !canSubmit) return
     setSubmitting(true)
     setError(null)
 
-    const payload = {
-      items: lines.map((l) => ({
-        slug: l.productSlug,
-        category: l.category,
-        qty: l.qty,
-      })),
+    // 1) Validamos los datos de pago en Stripe Elements (client-side)
+    const submitResult = await elements.submit()
+    if (submitResult.error) {
+      setError(submitResult.error.message || 'Card details invalid.')
+      setSubmitting(false)
+      return
+    }
+
+    // 2) Creamos la orden en WC
+    const orderPayload = {
+      items: lines.map((l) => ({ slug: l.productSlug, category: l.category, qty: l.qty })),
       email: email.trim(),
       billing: {
         first_name: firstName.trim(),
@@ -71,43 +152,62 @@ export default function Checkout() {
       returnBase: window.location.origin,
     }
 
+    let orderData: { order_id: number; order_key: string; payment_url: string }
     try {
       const res = await fetch('/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(orderPayload),
       })
-      const data = await res.json()
-      if (!res.ok || !data.ok || !data.payment_url) {
-        throw new Error(data.error || data.message || `HTTP ${res.status}`)
-      }
-      // Redirigimos al pago de WooPayments. Después del pago, WC nos regresa
-      // a /order/success/:id gracias al filter del plugin.
-      window.location.href = data.payment_url
+      orderData = await res.json()
+      if (!res.ok || !orderData.order_id) throw new Error((orderData as any).error || `HTTP ${res.status}`)
     } catch (err) {
-      setError((err as Error).message || 'Something went wrong. Try again.')
+      setError('Could not create order: ' + (err as Error).message)
       setSubmitting(false)
+      return
     }
-  }
 
-  if (hasHydrated && count === 0) {
-    return (
-      <main className="grain relative min-h-screen bg-white-cool pt-24 text-ink md:pt-28">
-        <div className="mx-auto grid min-h-[60vh] w-[92vw] max-w-3xl place-items-center py-16 text-center">
-          <div>
-            <p className="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-ink/50">
-              Your cart is empty
-            </p>
-            <Link
-              to="/coffee"
-              className="font-mono mt-6 inline-flex items-center gap-2 bg-green px-6 py-3 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-white-cool transition-transform hover:-translate-y-0.5"
-            >
-              Shop Coffee →
-            </Link>
-          </div>
-        </div>
-      </main>
-    )
+    // 3) Creamos el PaymentIntent para esa orden
+    let clientSecret: string
+    try {
+      const res = await fetch('/api/create-payment-intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: orderData.order_id, order_key: orderData.order_key }),
+      })
+      const d = await res.json()
+      if (!res.ok || !d.client_secret) throw new Error(d.error || d.message || `HTTP ${res.status}`)
+      clientSecret = d.client_secret
+    } catch (err) {
+      // Fallback: si el intent no se puede crear, redirect al pay page de WC
+      // (Fase 3a). El usuario NO pierde su orden.
+      window.location.href = orderData.payment_url
+      return
+    }
+
+    // 4) Confirmamos con Stripe. redirect:'if_required' → sólo redirige si 3DS.
+    const returnUrl = `${window.location.origin}/order/success/${orderData.order_id}?key=${encodeURIComponent(orderData.order_key)}`
+    const { error: confirmErr, paymentIntent } = await stripe.confirmPayment({
+      elements,
+      clientSecret,
+      confirmParams: { return_url: returnUrl },
+      redirect: 'if_required',
+    })
+
+    if (confirmErr) {
+      setError(confirmErr.message || 'Payment failed. Try another card.')
+      setSubmitting(false)
+      return
+    }
+
+    // No hubo 3DS — navegamos manualmente al success page.
+    if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
+      navigate(`/order/success/${orderData.order_id}?key=${encodeURIComponent(orderData.order_key)}`)
+      return
+    }
+
+    setError('Payment did not complete. Please try again.')
+    setSubmitting(false)
   }
 
   return (
@@ -133,92 +233,35 @@ export default function Checkout() {
           <div className="space-y-6">
             <Section title="Contact">
               <Field label="Email" required>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoComplete="email"
-                  className={inputCls}
-                />
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className={inputCls} />
               </Field>
               <Field label="Phone (optional)">
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  autoComplete="tel"
-                  className={inputCls}
-                />
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" className={inputCls} />
               </Field>
             </Section>
 
             <Section title="Shipping Address">
               <div className="grid grid-cols-2 gap-3">
                 <Field label="First Name" required>
-                  <input
-                    type="text"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    required
-                    autoComplete="given-name"
-                    className={inputCls}
-                  />
+                  <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} required autoComplete="given-name" className={inputCls} />
                 </Field>
                 <Field label="Last Name" required>
-                  <input
-                    type="text"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    required
-                    autoComplete="family-name"
-                    className={inputCls}
-                  />
+                  <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} required autoComplete="family-name" className={inputCls} />
                 </Field>
               </div>
               <Field label="Street Address" required>
-                <input
-                  type="text"
-                  value={address1}
-                  onChange={(e) => setAddress1(e.target.value)}
-                  required
-                  autoComplete="address-line1"
-                  className={inputCls}
-                />
+                <input type="text" value={address1} onChange={(e) => setAddress1(e.target.value)} required autoComplete="address-line1" className={inputCls} />
               </Field>
               <Field label="Apartment / Suite (optional)">
-                <input
-                  type="text"
-                  value={address2}
-                  onChange={(e) => setAddress2(e.target.value)}
-                  autoComplete="address-line2"
-                  className={inputCls}
-                />
+                <input type="text" value={address2} onChange={(e) => setAddress2(e.target.value)} autoComplete="address-line2" className={inputCls} />
               </Field>
               <div className="grid grid-cols-3 gap-3">
                 <Field label="City" required>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    required
-                    autoComplete="address-level2"
-                    className={inputCls}
-                  />
+                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} required autoComplete="address-level2" className={inputCls} />
                 </Field>
                 <Field label="State" required>
-                  <select
-                    value={state}
-                    onChange={(e) => setState(e.target.value)}
-                    required
-                    autoComplete="address-level1"
-                    className={inputCls}
-                  >
-                    {US_STATES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
+                  <select value={state} onChange={(e) => setState(e.target.value)} required autoComplete="address-level1" className={inputCls}>
+                    {US_STATES.map((s) => (<option key={s} value={s}>{s}</option>))}
                   </select>
                 </Field>
                 <Field label="ZIP" required>
@@ -234,15 +277,19 @@ export default function Checkout() {
                 </Field>
               </div>
               {postcode.trim().length >= 5 && (
-                <p
-                  className={
-                    'font-mono text-[0.66rem] uppercase tracking-[0.16em] ' +
-                    (ship.available && ship.free ? 'text-green' : 'text-ink/55')
-                  }
-                >
+                <p className={'font-mono text-[0.66rem] uppercase tracking-[0.16em] ' + (ship.available && ship.free ? 'text-green' : 'text-ink/55')}>
                   {ship.available ? `→ ${ship.label}` : `→ ${ship.reason}`}
                 </p>
               )}
+            </Section>
+
+            <Section title="Payment">
+              <div className="border-2 border-ink/20 bg-white-cool p-4">
+                <PaymentElement options={{ layout: 'tabs' }} />
+              </div>
+              <p className="font-mono mt-2 text-[0.6rem] uppercase tracking-[0.14em] text-ink/45">
+                Secured by Stripe · Test mode · Try card 4242 4242 4242 4242
+              </p>
             </Section>
           </div>
 
@@ -274,14 +321,8 @@ export default function Checkout() {
 
               <div className="my-5 border-t border-dashed border-ink/20" />
               <Row label="Subtotal" value={formatUSD(subtotal)} />
-              <Row
-                label="Shipping"
-                value={ship.available ? (ship.free ? 'FREE' : formatUSD(shipCost)) : '—'}
-                accent={ship.available && ship.free}
-              />
-              {taxPreview > 0 && (
-                <Row label="Tax (est.)" value={formatUSD(taxPreview)} muted />
-              )}
+              <Row label="Shipping" value={ship.available ? (ship.free ? 'FREE' : formatUSD(shipCost)) : '—'} accent={ship.available && ship.free} />
+              {taxPreview > 0 && (<Row label="Tax (est.)" value={formatUSD(taxPreview)} muted />)}
               <div className="my-3 border-t border-ink/25" />
               <Row label="Total" value={formatUSD(totalPreview)} big />
 
@@ -296,11 +337,8 @@ export default function Checkout() {
                 disabled={!canSubmit}
                 className="font-mono mt-6 w-full bg-green px-6 py-4 text-[0.78rem] font-bold uppercase tracking-[0.16em] text-white-cool transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {submitting ? 'Redirecting to Payment…' : 'Continue to Payment →'}
+                {submitting ? 'Processing Payment…' : `Pay ${formatUSD(totalPreview)}`}
               </button>
-              <p className="font-mono mt-3 text-center text-[0.6rem] uppercase tracking-[0.14em] text-ink/45">
-                Secure payment via WooPayments · Test mode
-              </p>
             </div>
           </aside>
         </form>
@@ -309,30 +347,20 @@ export default function Checkout() {
   )
 }
 
-/* ---------- small presentational helpers ---------- */
+/* ---------- presentational helpers ---------- */
 const inputCls =
   'font-mono w-full border-2 border-ink/20 bg-white-cool px-3 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:border-green focus:outline-none'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="font-mono mb-3 text-[0.68rem] uppercase tracking-[0.2em] text-ink/55">
-        {title}
-      </div>
+      <div className="font-mono mb-3 text-[0.68rem] uppercase tracking-[0.2em] text-ink/55">{title}</div>
       <div className="space-y-3">{children}</div>
     </div>
   )
 }
 
-function Field({
-  label,
-  required,
-  children,
-}: {
-  label: string
-  required?: boolean
-  children: React.ReactNode
-}) {
+function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label className="block">
       <span className="font-mono block text-[0.62rem] uppercase tracking-[0.14em] text-ink/55">
@@ -343,41 +371,30 @@ function Field({
   )
 }
 
-function Row({
-  label,
-  value,
-  big,
-  muted,
-  accent,
-}: {
-  label: string
-  value: string
-  big?: boolean
-  muted?: boolean
-  accent?: boolean
-}) {
+function Row({ label, value, big, muted, accent }: { label: string; value: string; big?: boolean; muted?: boolean; accent?: boolean }) {
   return (
-    <div
-      className={
-        'flex items-baseline justify-between ' + (big ? 'py-1' : 'py-0.5')
-      }
-    >
-      <div
-        className={
-          'font-mono uppercase tracking-[0.14em] ' +
-          (big ? 'text-sm text-ink' : muted ? 'text-[0.68rem] text-ink/45' : 'text-[0.68rem] text-ink/70')
-        }
-      >
+    <div className={'flex items-baseline justify-between ' + (big ? 'py-1' : 'py-0.5')}>
+      <div className={'font-mono uppercase tracking-[0.14em] ' + (big ? 'text-sm text-ink' : muted ? 'text-[0.68rem] text-ink/45' : 'text-[0.68rem] text-ink/70')}>
         {label}
       </div>
-      <div
-        className={
-          'font-display ' +
-          (big ? 'text-2xl text-ink' : accent ? 'text-sm text-green' : muted ? 'text-sm text-ink/55' : 'text-sm text-ink')
-        }
-      >
+      <div className={'font-display ' + (big ? 'text-2xl text-ink' : accent ? 'text-sm text-green' : muted ? 'text-sm text-ink/55' : 'text-sm text-ink')}>
         {value}
       </div>
     </div>
+  )
+}
+
+function EmptyCart() {
+  return (
+    <main className="grain relative min-h-screen bg-white-cool pt-24 text-ink md:pt-28">
+      <div className="mx-auto grid min-h-[60vh] w-[92vw] max-w-3xl place-items-center py-16 text-center">
+        <div>
+          <p className="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-ink/50">Your cart is empty</p>
+          <Link to="/coffee" className="font-mono mt-6 inline-flex items-center gap-2 bg-green px-6 py-3 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-white-cool transition-transform hover:-translate-y-0.5">
+            Shop Coffee →
+          </Link>
+        </div>
+      </div>
+    </main>
   )
 }

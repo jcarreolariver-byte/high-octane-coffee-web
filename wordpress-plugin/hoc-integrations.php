@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.3.0
+ * Version:     1.3.2
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -58,6 +58,11 @@ add_action('rest_api_init', function () {
     register_rest_route('hoc/v1', '/wcpay-info', [
         'methods'             => 'GET',
         'callback'            => 'hoc_wcpay_info',
+        'permission_callback' => '__return_true',
+    ]);
+    register_rest_route('hoc/v1', '/wcpay-dump', [
+        'methods'             => 'GET',
+        'callback'            => 'hoc_wcpay_dump',
         'permission_callback' => '__return_true',
     ]);
 });
@@ -280,6 +285,70 @@ function hoc_wcpay_info(WP_REST_Request $request) {
 }
 
 /* ============================================================
+ *  Diagnostic dump (v1.3.1) — lista métodos disponibles en las
+ *  clases relevantes de WCPay para descubrir la firma correcta
+ *  de create-intent en esta versión.
+ * ============================================================ */
+function hoc_wcpay_dump(WP_REST_Request $request) {
+    if (!hoc_verify_secret($request)) return new WP_REST_Response(['error' => 'forbidden'], 403);
+    if (!class_exists('WC_Payments')) return new WP_REST_Response(['error' => 'wcpay_missing'], 500);
+
+    $out = ['ok' => true];
+
+    // Métodos del API client
+    try {
+        $api = WC_Payments::get_payments_api_client();
+        $out['api_client_class'] = $api ? get_class($api) : null;
+        $out['api_client_methods'] = $api ? array_values(array_filter(get_class_methods($api), function ($m) {
+            return stripos($m, 'intent') !== false || stripos($m, 'intention') !== false || stripos($m, 'payment') !== false;
+        })) : null;
+    } catch (\Throwable $e) {
+        $out['api_client_err'] = $e->getMessage();
+    }
+
+    // Métodos del gateway
+    try {
+        $gw = WC()->payment_gateways->payment_gateways()['woocommerce_payments'] ?? null;
+        $out['gateway_class'] = $gw ? get_class($gw) : null;
+        $out['gateway_methods'] = $gw ? array_values(array_filter(get_class_methods($gw), function ($m) {
+            return stripos($m, 'intent') !== false || stripos($m, 'process') !== false || stripos($m, 'payment') !== false;
+        })) : null;
+    } catch (\Throwable $e) {
+        $out['gateway_err'] = $e->getMessage();
+    }
+
+    // Account service — para obtener la publishable key
+    try {
+        if (method_exists('WC_Payments', 'get_account_service')) {
+            $acc = WC_Payments::get_account_service();
+            $out['account_service_class'] = $acc ? get_class($acc) : null;
+            $out['account_service_methods'] = $acc ? array_values(array_filter(get_class_methods($acc), function ($m) {
+                return stripos($m, 'account') !== false || stripos($m, 'key') !== false || stripos($m, 'stripe') !== false || stripos($m, 'publish') !== false;
+            })) : null;
+            if ($acc && method_exists($acc, 'get_publishable_key')) {
+                $out['publishable_key_test'] = $acc->get_publishable_key(true);
+                $out['publishable_key_live'] = $acc->get_publishable_key(false);
+            }
+            if ($acc && method_exists($acc, 'get_cached_account_data')) {
+                $out['cached_account_keys'] = array_keys($acc->get_cached_account_data() ?: []);
+            }
+        }
+    } catch (\Throwable $e) {
+        $out['account_err'] = $e->getMessage();
+    }
+
+    // Namespaces disponibles
+    $out['wcpay_classes'] = array_values(array_filter(get_declared_classes(), function ($c) {
+        return stripos($c, 'WCPay') !== false || stripos($c, 'WC_Payments') !== false;
+    }));
+    $out['wcpay_classes_count'] = count($out['wcpay_classes']);
+    // Solo mostramos las primeras 40 para no llenar la respuesta
+    $out['wcpay_classes'] = array_slice($out['wcpay_classes'], 0, 40);
+
+    return new WP_REST_Response($out, 200);
+}
+
+/* ============================================================
  *  Create PaymentIntent (v1.3.0) — para checkout inline con
  *  Stripe Elements. Devuelve el client_secret que el frontend
  *  usa para confirmar el pago con Stripe.js.
@@ -301,67 +370,80 @@ function hoc_create_payment_intent(WP_REST_Request $request) {
     }
 
     try {
-        $api = WC_Payments::get_payments_api_client();
-        if (!$api) return new WP_REST_Response(['error' => 'wcpay_api_unavailable'], 500);
+        // Necesitamos un customer_id de WCPay para crear el intent.
+        // Usamos el email de la orden.
+        $customer_service = WC_Payments::get_customer_service();
+        if (!$customer_service) return new WP_REST_Response(['error' => 'customer_service_unavailable'], 500);
+
+        $customer_id = null;
+        try {
+            // Modern signature: create_customer_for_user($user, $data)
+            // Para guest checkout, creamos data desde la orden.
+            $customer_data = [
+                'email' => $order->get_billing_email(),
+                'name'  => trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name()),
+                'phone' => $order->get_billing_phone(),
+                'description' => 'HOC guest #' . $order->get_id(),
+            ];
+            if (method_exists($customer_service, 'create_customer_for_user')) {
+                // Guest: pasar un WP_User vacío O null. Firma varía.
+                $customer_id = $customer_service->create_customer_for_user(new WP_User(), $customer_data);
+            }
+        } catch (\Throwable $e) {
+            return new WP_REST_Response(['error' => 'customer_create_failed', 'message' => $e->getMessage()], 500);
+        }
+
+        if (!$customer_id) {
+            return new WP_REST_Response(['error' => 'no_customer_id'], 500);
+        }
+
+        // Ahora creamos el PaymentIntent via la Request class moderna.
+        if (!class_exists('WCPay\\Core\\Server\\Request\\Create_Intention')) {
+            return new WP_REST_Response(['error' => 'create_intention_class_missing'], 500);
+        }
 
         $currency     = strtolower($order->get_currency());
         $amount_cents = (int) round($order->get_total() * 100);
 
-        // La firma de create_intention() varía entre versiones de WooPayments.
-        // Probamos la firma nueva y fallback a la vieja.
-        $intent = null;
-        $errors = [];
-        try {
-            // WooPayments modernas (~5.x+): (amount, currency, payment_method_types, order_number, capture_method, metadata, customer, level3, off_session, additional_parameters, payment_methods_to_save)
-            $intent = $api->create_intention(
-                $amount_cents,
-                $currency,
-                ['card'],
-                (string) $order->get_id()
-            );
-        } catch (\Throwable $e1) {
-            $errors[] = 'v1: ' . $e1->getMessage();
-            try {
-                // Fallback firma más vieja
-                $intent = $api->create_intention($amount_cents, $currency, ['card']);
-            } catch (\Throwable $e2) {
-                $errors[] = 'v2: ' . $e2->getMessage();
-            }
-        }
+        $request = \WCPay\Core\Server\Request\Create_Intention::create();
+        $request->set_amount($amount_cents);
+        $request->set_currency_code($currency);
+        $request->set_payment_method_types(['card']);
+        $request->set_customer((string) $customer_id);
+        $request->set_metadata([
+            'order_id'     => (string) $order->get_id(),
+            'order_number' => (string) $order->get_order_number(),
+        ]);
+        // Opcional: capture_method (automatic vs manual). Auto es el default.
 
-        if (!$intent) {
-            return new WP_REST_Response(['error' => 'intent_create_failed', 'attempts' => $errors], 500);
-        }
+        $intent = $request->send();
 
-        // Extraer id + client_secret. WCPay usa objetos con getters o arrays según versión.
-        $intent_id = null;
-        $client_secret = null;
-        if (is_object($intent)) {
-            if (method_exists($intent, 'get_id')) $intent_id = $intent->get_id();
-            if (method_exists($intent, 'get_client_secret')) $client_secret = $intent->get_client_secret();
-        } elseif (is_array($intent)) {
-            $intent_id = $intent['id'] ?? null;
-            $client_secret = $intent['client_secret'] ?? null;
-        }
+        $intent_id     = method_exists($intent, 'get_id')            ? $intent->get_id()            : null;
+        $client_secret = method_exists($intent, 'get_client_secret') ? $intent->get_client_secret() : null;
 
         if (!$client_secret) {
             return new WP_REST_Response([
-                'error'        => 'no_client_secret',
-                'intent_type'  => is_object($intent) ? get_class($intent) : gettype($intent),
-                'intent_dump'  => is_object($intent) ? get_class_methods($intent) : array_keys($intent),
+                'error'       => 'no_client_secret',
+                'intent_type' => is_object($intent) ? get_class($intent) : gettype($intent),
+                'methods'     => is_object($intent) ? get_class_methods($intent) : null,
             ], 500);
         }
 
-        // Guardamos el intent id en la orden para reconciliar el webhook.
         $order->update_meta_data('_intent_id', $intent_id);
+        $order->update_meta_data('_wcpay_customer_id', $customer_id);
         $order->save();
 
         return new WP_REST_Response([
             'ok'            => true,
             'intent_id'     => $intent_id,
             'client_secret' => $client_secret,
+            'customer_id'   => $customer_id,
         ], 200);
     } catch (\Throwable $e) {
-        return new WP_REST_Response(['error' => 'intent_exception', 'message' => $e->getMessage()], 500);
+        return new WP_REST_Response([
+            'error'   => 'intent_exception',
+            'message' => $e->getMessage(),
+            'trace_top' => explode("\n", $e->getTraceAsString())[0] ?? '',
+        ], 500);
     }
 }

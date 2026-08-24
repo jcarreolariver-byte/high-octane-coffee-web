@@ -1,90 +1,96 @@
-# Email setup — Gmail SMTP + FluentSMTP (sin cuentas nuevas)
+# Email setup — IONOS SMTP + FluentSMTP
 
-Los emails de WooCommerce (confirmación de orden al cliente + notificación de nuevas órdenes al café) no están llegando porque WordPress depende de la función `mail()` de PHP, que en hosting compartido como IONOS falla o cae a spam.
+Aprovechamos el email `info@highoctaneco.com` que el cliente ya creó en IONOS. Sin cuenta nueva, con branding total (los correos salen de `info@highoctaneco.com` sin ninguna etiqueta "via …" en clientes de correo). IONOS ya tiene los DNS records de SPF/DKIM configurados para el dominio → excelente deliverability.
 
-Solución: usamos el **Gmail que ya tienes** (`hoctanecoffee@gmail.com`) como servidor SMTP, con el plugin gratuito **FluentSMTP**. Cero cuentas nuevas.
+## Paso 1 — Confirmar credenciales del email en IONOS (2 min)
 
-## Paso 1 — Habilitar 2FA en la cuenta Google (3 min, si no lo tienes)
+Necesitas la contraseña de la casilla de email — la misma que usas para entrar al webmail de IONOS. Si no la recuerdas, entra al panel de IONOS → **Email → Mailbox** → `info@highoctaneco.com` → **Change password** y anótala.
 
-Google exige 2FA antes de dejarte crear App Passwords.
-
-1. Ve a [myaccount.google.com/security](https://myaccount.google.com/security).
-2. Sección **How you sign in to Google** → **2-Step Verification** → activarla si está apagada.
-3. Sigue el wizard (agregar tu celular).
-
-Si ya tenías 2FA, salta este paso.
-
-## Paso 2 — Generar un "App Password" (2 min)
-
-1. Ve a [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
-2. En **App name** pon: `HighOctaneWP`.
-3. Click **Create**.
-4. Google te muestra una contraseña de **16 caracteres con espacios** (ej: `abcd efgh ijkl mnop`).
-5. **CÓPIALA** — solo se muestra una vez. Guárdala temporal.
-
-Si el link te da error "The setting you're looking for is not available for your account":
-- Es porque la cuenta es de Google Workspace y el admin debe habilitarlo, o
-- 2FA no está bien activado (regresa al paso 1)
-
-## Paso 3 — Instalar FluentSMTP (2 min)
+## Paso 2 — Instalar FluentSMTP (2 min)
 
 1. WP admin → **Plugins → Add New**.
 2. Busca `FluentSMTP`.
-3. Click **Install Now** (~500K instalaciones, autor "WP Manage Ninja").
+3. Click **Install Now** en el plugin de "WP Manage Ninja" (~500K instalaciones).
 4. **Activate**.
 
-## Paso 4 — Configurar FluentSMTP con Gmail (3 min)
+## Paso 3 — Configurar FluentSMTP con IONOS (5 min)
 
-1. WP admin → **Settings → FluentSMTP** (o en el menú lateral).
+1. WP admin → **Settings → FluentSMTP**.
 2. Click **Add Another Connection**.
-3. En "Select Provider" elige **Gmail / Google Workspace**.
-4. Pantalla de configuración:
-   - **From Email**: `hoctanecoffee@gmail.com`
+3. En "Select Provider" elige **Other SMTP** (IONOS no tiene su propio conector, pero funciona perfecto con el genérico).
+4. Configuración:
+
+   **Sender Settings:**
+   - **From Email**: `info@highoctaneco.com`
    - **From Name**: `High Octane Coffee`
-   - **Force From Email**: ✓ (importante — sobreescribe el `wordpress@…` de WP)
-   - **Return Path Path Match**: ✓
-   - Método de conexión: **Manually setup / SMTP** (no OAuth — más simple)
-   - **SMTP Host**: `smtp.gmail.com`
+   - **Force From Email**: ✓ (importante — sobreescribe el default de WP)
+   - **Return Path**: ✓
+
+   **SMTP Server:**
+   - **SMTP Host**: `smtp.ionos.com`
    - **SMTP Port**: `465`
    - **Encryption**: `SSL`
-   - **Auto TLS**: `yes`
-   - **Authentication**: `yes`
-   - **SMTP Username**: `hoctanecoffee@gmail.com`
-   - **SMTP Password**: pega la App Password del paso 2 (los espacios se pueden dejar o quitar, ambos funcionan)
+   - **Auto TLS**: yes
+   - **Authentication**: yes
+   - **SMTP Username**: `info@highoctaneco.com`
+   - **SMTP Password**: la contraseña de la casilla (del paso 1)
+
 5. **Save Connection**.
 
-## Paso 5 — Test end-to-end
+*Si el port 465/SSL no funciona en tu IONOS, prueba con:*
+- Port `587`, Encryption **TLS** (STARTTLS)
+
+## Paso 4 — Test end-to-end
 
 1. Pestaña **Email Test** de FluentSMTP.
-2. **Send To**: tu propio email personal (para verificar).
+2. **Send To**: tu email personal (para verificar).
 3. **Send Test Email**.
-4. Espera 5-10 segundos. Revisa tu Gmail → debe llegar con From "High Octane Coffee <hoctanecoffee@gmail.com>".
+4. Espera 5-10 segundos. Revisa tu inbox → debe llegar con:
+   - **From**: `High Octane Coffee <info@highoctaneco.com>`
+   - **Sin** ninguna etiqueta "via …"
+   - En Gmail/Outlook debería mostrar el nombre completo del negocio
 
-Si llega → todo funciona. Si no llega:
-- Checa la pestaña **Email Logs** de FluentSMTP para ver el error específico
-- Verifica que la App Password sea la correcta (regenera y prueba de nuevo)
-- Confirma que el port sea 465 con SSL (algunos hosts bloquean 587)
+Si NO llega:
+- **Email Logs** de FluentSMTP para ver el error
+- Verifica que la contraseña sea la de la casilla, NO la de tu login de IONOS
+- Si el port 465 falla, prueba 587 con TLS
+- Si te dice "authentication failed": crea un nuevo password para la casilla (a veces IONOS los rota o hay caracteres especiales que confunden)
 
-## Paso 6 — Probar el flujo completo
+## Paso 5 — Probar el flujo completo
 
 **Waitlist:**
-1. En el sitio Netlify → producto "Coming Soon" (ej. Hoodie) → tu email → **Notify Me**.
+1. En el sitio Netlify → producto "Coming Soon" (Hoodie) → tu email → **Notify Me**.
 2. Deben llegar:
    - Confirmación de MailPoet al que se registró (double-opt-in)
-   - `hoctanecoffee@gmail.com` recibe "🚀 New waitlist signup: High Octane Hoodie" con el branding verde/crema
+   - `info@highoctaneco.com` recibe "🚀 New waitlist signup: High Octane Hoodie" branded con verde/crema
 
 **Compra:**
-1. En el sitio → carrito → checkout con `4242 4242 4242 4242`.
-2. Después de "Pay" deben llegar:
-   - Cliente: "Thank you for your order" con logo + listado de productos + total (branded verde/crema)
-   - Café (`hoctanecoffee@gmail.com`): "New Customer Order #XXX" (WC lo manda automáticamente)
+1. Sitio → carrito → checkout con `4242 4242 4242 4242`.
+2. Después de "Pay":
+   - Cliente: "Thank you for your order" con logo + productos + total (branded)
+   - `info@highoctaneco.com` recibe "New Customer Order #XXX" (WC lo manda automático)
 
-## Notas útiles
+## Paso 6 — Que la notificación del waitlist llegue al email correcto
 
-**Rate limit de Gmail**: 500 emails/día para cuentas gratis. En un day típico del café mandarás ~10-30 emails (órdenes + waitlist). Nunca vas a llegar al límite.
+Por default, el plugin envía la notificación del waitlist al `admin_email` de WordPress (probablemente el email del creador del sitio). Para que llegue a `info@highoctaneco.com`:
 
-**Deliverability**: como los emails salen literalmente de Gmail, aterrizan directo en la inbox de otros Gmails (Gmail confía en Gmail). Para Outlook/Yahoo/otros también suele llegar limpio.
+**Opción A — cambio en WP admin (más simple):**
+1. WP admin → **Settings → General** → **Administration Email Address** → `info@highoctaneco.com`.
+2. Guarda. WordPress te mandará un email de confirmación al nuevo — click el link para confirmar.
 
-**Emails aparecen "via gmail.com"**: en algunos clientes de correo (Outlook desktop principalmente) verán una etiqueta "via gmail.com" o "from High Octane Coffee via gmail.com". Es normal y no afecta la deliverability — solo indica que el envío fue via Gmail SMTP. Si en el futuro quieres que aparezca solo `orders@highoctaneco.com` sin el "via", tendrías que pagar Google Workspace (~$6/mes por usuario) — pero para una cafetería pequeña es innecesario.
+**Opción B — override en wp-config.php:**
+Si prefieres no cambiar el admin_email por otras razones, edita `wp-config.php` y agrega arriba de `require_once ABSPATH . 'wp-settings.php';`:
 
-**Rotar la App Password**: si en el futuro sales del proyecto o el cliente quiere seguridad extra, va a [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), borra "HighOctaneWP", regenera otra, y actualiza en FluentSMTP.
+```php
+define('HOC_CAFE_NOTIFY_EMAIL', 'info@highoctaneco.com');
+```
+
+Cualquiera de las dos funciona.
+
+## Notas
+
+**Deliverability**: como los emails salen del propio dominio del sitio, los SPF/DKIM/DMARC records de IONOS los alinean automáticamente. Deben llegar limpios a Gmail, Outlook, Yahoo, iCloud, etc.
+
+**Rate limits**: IONOS típicamente permite ~500-1000 emails/día por casilla (depende del plan). Un coffee shop no llega ni cerca.
+
+**Múltiples casillas**: si el cliente crea `orders@highoctaneco.com` después, puede duplicar la config en FluentSMTP y rutear ordenes por ese email vs waitlist por el otro (opcional, no necesario ahora).

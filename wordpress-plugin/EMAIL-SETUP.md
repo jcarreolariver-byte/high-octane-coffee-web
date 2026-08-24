@@ -1,68 +1,90 @@
-# Email setup — Brevo + FluentSMTP
+# Email setup — Gmail SMTP + FluentSMTP (sin cuentas nuevas)
 
-Los emails de WooCommerce (confirmación de orden al cliente, notificación de nuevas órdenes al café) actualmente NO se están enviando porque WordPress depende de `mail()` de PHP y en hosting compartido como IONOS eso no funciona o cae directo a spam.
+Los emails de WooCommerce (confirmación de orden al cliente + notificación de nuevas órdenes al café) no están llegando porque WordPress depende de la función `mail()` de PHP, que en hosting compartido como IONOS falla o cae a spam.
 
-Vamos a arreglar con **Brevo** (proveedor gratis, 300 emails/día) + el plugin **FluentSMTP** (gratis).
+Solución: usamos el **Gmail que ya tienes** (`hoctanecoffee@gmail.com`) como servidor SMTP, con el plugin gratuito **FluentSMTP**. Cero cuentas nuevas.
 
-## Paso 1 — Crear cuenta Brevo (5 min)
+## Paso 1 — Habilitar 2FA en la cuenta Google (3 min, si no lo tienes)
 
-1. Ve a [brevo.com](https://www.brevo.com) y crea cuenta con `hoctanecoffee@gmail.com` (o el que uses).
-2. Confirma el email.
-3. Al entrar, salta cualquier onboarding pidiendo lista de contactos o campañas — no las necesitamos.
-4. **Menú de usuario (arriba a la derecha) → SMTP & API**.
-5. Pestaña **SMTP Settings** — copia el `Login` y el `SMTP Key`.
-6. También en la pestaña **API Keys** → crea una API key nueva ("HighOctaneWP") y cópiala.
+Google exige 2FA antes de dejarte crear App Passwords.
 
-## Paso 2 — Verificar el dominio (evita spam)
+1. Ve a [myaccount.google.com/security](https://myaccount.google.com/security).
+2. Sección **How you sign in to Google** → **2-Step Verification** → activarla si está apagada.
+3. Sigue el wizard (agregar tu celular).
 
-Sin este paso los emails se ven "unverified" y muchos van a spam.
+Si ya tenías 2FA, salta este paso.
 
-1. En Brevo: **Senders & IP → Domains → Add a domain**.
-2. Ingresa `highoctaneco.com`.
-3. Brevo te da 3-4 registros DNS (SPF, DKIM, DMARC) — cópialos.
-4. Ve a tu registrar del dominio (IONOS) → **DNS Settings de highoctaneco.com** → agrega esos 3-4 registros.
-5. Espera 15-30 min → vuelve a Brevo → "Verify" → deben aparecer verdes.
+## Paso 2 — Generar un "App Password" (2 min)
 
-Mientras verifica, puedes usar los emails con `@sendinblue.com` sin problemas (Brevo lo permite en la verificación pending).
+1. Ve a [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+2. En **App name** pon: `HighOctaneWP`.
+3. Click **Create**.
+4. Google te muestra una contraseña de **16 caracteres con espacios** (ej: `abcd efgh ijkl mnop`).
+5. **CÓPIALA** — solo se muestra una vez. Guárdala temporal.
+
+Si el link te da error "The setting you're looking for is not available for your account":
+- Es porque la cuenta es de Google Workspace y el admin debe habilitarlo, o
+- 2FA no está bien activado (regresa al paso 1)
 
 ## Paso 3 — Instalar FluentSMTP (2 min)
 
 1. WP admin → **Plugins → Add New**.
-2. Busca "FluentSMTP".
-3. Click **Install Now** en el plugin de WPMailSMTP LLC (el que tiene ~500K instalaciones).
+2. Busca `FluentSMTP`.
+3. Click **Install Now** (~500K instalaciones, autor "WP Manage Ninja").
 4. **Activate**.
 
-## Paso 4 — Configurar FluentSMTP con Brevo (3 min)
+## Paso 4 — Configurar FluentSMTP con Gmail (3 min)
 
-1. WP admin → **Settings → FluentSMTP** (o el menú donde aparezca).
-2. **Add another connection** → selecciona **Brevo (Sendinblue)**.
-3. Pega:
-   - **API Key**: la que creaste en el paso 1 (empieza con `xkeysib-...`)
-   - **From Email**: `orders@highoctaneco.com` (o `hoctanecoffee@gmail.com` mientras verifica el dominio)
+1. WP admin → **Settings → FluentSMTP** (o en el menú lateral).
+2. Click **Add Another Connection**.
+3. En "Select Provider" elige **Gmail / Google Workspace**.
+4. Pantalla de configuración:
+   - **From Email**: `hoctanecoffee@gmail.com`
    - **From Name**: `High Octane Coffee`
-   - **Force From Email**: sí (checkbox)
-4. **Save Connection**.
-5. Pestaña **Email Test** → envía un email de prueba a tu propio Gmail → debe llegar en segundos ✓
+   - **Force From Email**: ✓ (importante — sobreescribe el `wordpress@…` de WP)
+   - **Return Path Path Match**: ✓
+   - Método de conexión: **Manually setup / SMTP** (no OAuth — más simple)
+   - **SMTP Host**: `smtp.gmail.com`
+   - **SMTP Port**: `465`
+   - **Encryption**: `SSL`
+   - **Auto TLS**: `yes`
+   - **Authentication**: `yes`
+   - **SMTP Username**: `hoctanecoffee@gmail.com`
+   - **SMTP Password**: pega la App Password del paso 2 (los espacios se pueden dejar o quitar, ambos funcionan)
+5. **Save Connection**.
 
-## Paso 5 — Probar todo el flujo
+## Paso 5 — Test end-to-end
+
+1. Pestaña **Email Test** de FluentSMTP.
+2. **Send To**: tu propio email personal (para verificar).
+3. **Send Test Email**.
+4. Espera 5-10 segundos. Revisa tu Gmail → debe llegar con From "High Octane Coffee <hoctanecoffee@gmail.com>".
+
+Si llega → todo funciona. Si no llega:
+- Checa la pestaña **Email Logs** de FluentSMTP para ver el error específico
+- Verifica que la App Password sea la correcta (regenera y prueba de nuevo)
+- Confirma que el port sea 465 con SSL (algunos hosts bloquean 587)
+
+## Paso 6 — Probar el flujo completo
 
 **Waitlist:**
-1. En el sitio Netlify, ve a un producto Coming Soon (ej. Hoodie).
-2. Ingresa tu email → **Notify Me**.
-3. Debes recibir:
-   - Confirmación de MailPoet (double-opt-in) en tu inbox
-   - Notificación en `hoctanecoffee@gmail.com` diciendo "🚀 New waitlist signup"
+1. En el sitio Netlify → producto "Coming Soon" (ej. Hoodie) → tu email → **Notify Me**.
+2. Deben llegar:
+   - Confirmación de MailPoet al que se registró (double-opt-in)
+   - `hoctanecoffee@gmail.com` recibe "🚀 New waitlist signup: High Octane Hoodie" con el branding verde/crema
 
-**Order:**
-1. En el sitio, agrega un café al carrito, completa checkout con `4242 4242 4242 4242`.
-2. Después de "Pay":
-   - Recibes email "Order Received" con el branding verde/crema y logo
-   - `hoctanecoffee@gmail.com` recibe "New Customer Order" (WC lo manda automático)
+**Compra:**
+1. En el sitio → carrito → checkout con `4242 4242 4242 4242`.
+2. Después de "Pay" deben llegar:
+   - Cliente: "Thank you for your order" con logo + listado de productos + total (branded verde/crema)
+   - Café (`hoctanecoffee@gmail.com`): "New Customer Order #XXX" (WC lo manda automáticamente)
 
-Si algún email no llega → checa Brevo → **Logs → Email Activity** para ver qué pasó.
+## Notas útiles
 
-## Notas
+**Rate limit de Gmail**: 500 emails/día para cuentas gratis. En un day típico del café mandarás ~10-30 emails (órdenes + waitlist). Nunca vas a llegar al límite.
 
-- Brevo cuenta 300 emails/día — nunca vas a llegar
-- Si en el futuro necesitas más (crecimiento del negocio), el plan Lite es $9/mes por 20K emails
-- Los emails de MailPoet (marketing/newsletter) siguen usando su propio servicio (`MailPoet Sending Service`) — no compiten con Brevo
+**Deliverability**: como los emails salen literalmente de Gmail, aterrizan directo en la inbox de otros Gmails (Gmail confía en Gmail). Para Outlook/Yahoo/otros también suele llegar limpio.
+
+**Emails aparecen "via gmail.com"**: en algunos clientes de correo (Outlook desktop principalmente) verán una etiqueta "via gmail.com" o "from High Octane Coffee via gmail.com". Es normal y no afecta la deliverability — solo indica que el envío fue via Gmail SMTP. Si en el futuro quieres que aparezca solo `orders@highoctaneco.com` sin el "via", tendrías que pagar Google Workspace (~$6/mes por usuario) — pero para una cafetería pequeña es innecesario.
+
+**Rotar la App Password**: si en el futuro sales del proyecto o el cliente quiere seguridad extra, va a [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), borra "HighOctaneWP", regenera otra, y actualiza en FluentSMTP.

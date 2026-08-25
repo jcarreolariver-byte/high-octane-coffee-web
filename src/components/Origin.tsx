@@ -50,7 +50,7 @@ export default function Origin() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/70">
-              High Octane began with a simple belief: some of the finest coffee on earth grows in Colombia — and
+              High Octane Coffee began with a simple belief: some of the finest coffee on earth grows in Colombia — and
               it deserves to be tasted at its freshest.
             </p>
           </Reveal>

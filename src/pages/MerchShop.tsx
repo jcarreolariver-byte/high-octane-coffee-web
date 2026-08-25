@@ -13,7 +13,7 @@ export default function MerchShop() {
             Gear &amp; <span className="text-green">Gifts</span>
           </h1>
           <p className="font-script mt-1 text-[clamp(1.1rem,2.5vw,1.6rem)] text-ink/70">
-            Live the High Octane life beyond the cup
+            Live the High Octane Coffee life beyond the cup
           </p>
           <StarRule className="mt-5 w-full max-w-xs" />
         </Reveal>

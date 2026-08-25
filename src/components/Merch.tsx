@@ -20,7 +20,7 @@ export default function Merch() {
           </div>
           <Reveal delay={0.1}>
             <p className="max-w-sm text-ink/60">
-              The Coffee Masters kit, apparel, and everything you need to live the High Octane life beyond the cup.
+              The Coffee Masters kit, apparel, and everything you need to live the High Octane Coffee life beyond the cup.
             </p>
           </Reveal>
         </div>

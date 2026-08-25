@@ -11,6 +11,7 @@ import MerchProduct from './pages/MerchProduct'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderSuccess from './pages/OrderSuccess'
+import SubscriptionConfirmed from './pages/SubscriptionConfirmed'
 import HeroPreview from './pages/HeroPreview'
 import HeroPreviewJourney from './pages/HeroPreviewJourney'
 import { CartProvider } from './lib/cart'
@@ -73,6 +74,7 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/success/:id" element={<OrderSuccess />} />
+          <Route path="/subscription-confirmed" element={<SubscriptionConfirmed />} />
           <Route path="/preview/hero-magazine" element={<HeroPreview />} />
           <Route path="/preview/hero-journey" element={<HeroPreviewJourney />} />
           <Route path="*" element={<Home />} />

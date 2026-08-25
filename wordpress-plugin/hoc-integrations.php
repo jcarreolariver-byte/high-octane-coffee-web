@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.4.0
+ * Version:     1.5.0
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -61,14 +61,75 @@ function hoc_notify_cafe_waitlist_signup($email, $product_name) {
 }
 
 /* ============================================================
+ *  MailPoet confirmation email — override con template brandeado.
+ *  Reemplaza el genérico "Confirm your subscription" con uno que
+ *  matchea la estética del sitio.
+ * ============================================================ */
+add_filter('mailpoet_confirmation_email_subject', function ($subject, $subscriber) {
+    return 'Welcome to High Octane Coffee — one more step ☕';
+}, 10, 2);
+
+add_filter('mailpoet_confirmation_email_body', function ($body, $subscriber, $segments) {
+    $logo_url = defined('HOC_EMAIL_LOGO_URL')
+        ? HOC_EMAIL_LOGO_URL
+        : 'https://highoctaneco.com/wp-content/uploads/2026/08/hoc-email-logo.png';
+    // MailPoet reemplaza [activation_link] con la URL real del confirm
+    $link = '[activation_link]';
+
+    $html  = '<div style="background:#F7F1E5; padding:24px; font-family: Georgia, serif;">';
+    $html .= '<table style="max-width:560px; margin:0 auto; background:#FEFCF6; border:2px solid rgba(25,21,18,0.12);">';
+    // Header verde
+    $html .= '<tr><td style="background:#1E4E2E; padding:28px 0; text-align:center;">';
+    $html .= '<img src="' . esc_url($logo_url) . '" alt="High Octane Coffee" width="64" height="64" style="display:inline-block;border:0;"/>';
+    $html .= '<div style="font-family:\'Alfa Slab One\',Georgia,serif; color:#F7F1E5; font-size:24px; letter-spacing:0.04em; margin-top:8px;">HIGH OCTANE COFFEE</div>';
+    $html .= '<div style="font-family:ui-monospace,Menlo,monospace; color:rgba(247,241,229,0.75); font-size:11px; letter-spacing:0.24em; text-transform:uppercase; margin-top:4px;">100% Colombian · Monroe, NC</div>';
+    $html .= '</td></tr>';
+    // Cuerpo
+    $html .= '<tr><td style="padding:36px 32px 32px; color:#191512;">';
+    $html .= '<div style="font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:0.24em; text-transform:uppercase; color:#1E4E2E; text-align:center;">★ You&#39;re One Click Away ★</div>';
+    $html .= '<h1 style="font-family:\'Alfa Slab One\',Georgia,serif; font-size:26px; color:#191512; margin:16px 0 20px; text-transform:uppercase; letter-spacing:0.02em; text-align:center;">Confirm Your Spot</h1>';
+    $html .= '<div style="height:2px; background:#1E4E2E; width:80px; margin:0 auto 24px;"></div>';
+    $html .= '<p style="font-size:16px; line-height:1.6; margin:0 0 16px;">Thanks for signing up to hear about our next drop.</p>';
+    $html .= '<p style="font-size:16px; line-height:1.6; margin:0 0 24px;">Click the button below to activate your spot on the <strong>High Octane Coffee</strong> waitlist. We&#39;ll let you know the moment the drop is ready.</p>';
+    // Botón CTA
+    $html .= '<div style="text-align:center; margin:32px 0;">';
+    $html .= '<a href="' . $link . '" style="display:inline-block; background:#1E4E2E; color:#F7F1E5; padding:16px 32px; text-decoration:none; font-family:ui-monospace,Menlo,monospace; font-size:12px; font-weight:bold; text-transform:uppercase; letter-spacing:0.16em; box-shadow:0 6px 0 -1px rgba(14,61,27,0.5);">Confirm My Email →</a>';
+    $html .= '</div>';
+    $html .= '<p style="font-size:12px; color:#191512; opacity:0.55; margin:24px 0 0; text-align:center;">Or copy this link into your browser:<br/><span style="font-family:ui-monospace,Menlo,monospace; font-size:11px; word-break:break-all;">' . $link . '</span></p>';
+    $html .= '</td></tr>';
+    // Footer
+    $html .= '<tr><td style="background:#191512; color:#F7F1E5; padding:24px 28px; text-align:center; font-family:ui-monospace,Menlo,monospace;">';
+    $html .= '<div style="font-size:11px; letter-spacing:0.24em; text-transform:uppercase; color:#1E4E2E;">★ Fuel Up Right ★</div>';
+    $html .= '<p style="font-size:12px; margin:12px 0 4px;">High Octane Coffee, Creamery &amp; Eatery</p>';
+    $html .= '<p style="font-size:11px; opacity:0.75; margin:0;">Monroe, NC · Roasted in-house · Fresh every week</p>';
+    $html .= '</td></tr>';
+    $html .= '</table></div>';
+
+    return $html;
+}, 10, 3);
+
+/* ============================================================
+ *  MailPoet: redirect al sitio nuevo después de confirmar.
+ *  Se puede setear en MailPoet UI (Settings → Signup Confirmation
+ *  → After confirmation → URL) — este filter es un fallback.
+ * ============================================================ */
+add_filter('mailpoet_subscription_confirm_page_url', function ($url) {
+    $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctainenc.netlify.app';
+    return rtrim($site, '/') . '/subscription-confirmed';
+}, 10, 1);
+
+/* ============================================================
  *  WooCommerce email branding — inyectamos header/footer/CSS
  *  para que los emails transaccionales luzcan como el sitio.
  * ============================================================ */
 
 /** Header custom: verde brand + wordmark grande + logo. */
 add_action('woocommerce_email_header', function ($email_heading, $email) {
-    $site_url = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctaneco.com';
-    $logo_url = $site_url . '/img/logo.png';
+    // Logo cargado al WP media library — URL estable sin importar el dominio
+    // del sitio nuevo. Reemplazar si se rota el archivo.
+    $logo_url = defined('HOC_EMAIL_LOGO_URL')
+        ? HOC_EMAIL_LOGO_URL
+        : 'https://highoctaneco.com/wp-content/uploads/2026/08/hoc-email-logo.png';
     ?>
     <div style="background:#1E4E2E; padding:28px 0; text-align:center;">
       <img src="<?php echo esc_url($logo_url); ?>" alt="High Octane Coffee" width="72" height="72" style="display:inline-block; border:0;"/>

@@ -159,17 +159,17 @@ export const merch: MerchProduct[] = [
       "category": "Gift Set",
       "img": "/img/kit.png",
       "short": "French press, grinder, scale and two ceramic cups.",
-      "long": "Everything you need to brew High Octane at home. Includes a stainless French press, a hand grinder, a compact scale, two branded cups and a starter bag of Bourbon coffee.",
+      "long": "Everything you need to brew High Octane Coffee at home. Includes a stainless French press, a hand grinder, a compact scale, two branded cups and a starter bag of Bourbon coffee.",
       "price": 129,
       "comingSoon": true
     },
     {
       "slug": "hoodie",
-      "name": "High Octane Hoodie",
+      "name": "High Octane Coffee Hoodie",
       "category": "Apparel",
       "img": "/img/hoodies.png",
       "short": "Heavyweight cotton hoodie with the racing seal.",
-      "long": "Cotton/poly fleece hoodie with the High Octane racing seal screen-printed on the chest. Warm, soft and ready for early mornings at the café.",
+      "long": "Cotton/poly fleece hoodie with the High Octane Coffee racing seal screen-printed on the chest. Warm, soft and ready for early mornings at the café.",
       "price": 55,
       "comingSoon": true,
       "sizes": [
@@ -196,11 +196,11 @@ export const merch: MerchProduct[] = [
     },
     {
       "slug": "cap",
-      "name": "High Octane Cap",
+      "name": "High Octane Coffee Cap",
       "category": "Apparel",
       "img": "/img/caps.png",
       "short": "Structured trucker cap with the fuel-pump patch.",
-      "long": "Six-panel trucker cap with a woven patch of the High Octane seal. Structured front, mesh back, snapback closure.",
+      "long": "Six-panel trucker cap with a woven patch of the High Octane Coffee seal. Structured front, mesh back, snapback closure.",
       "price": 32,
       "comingSoon": true,
       "colors": [
@@ -220,11 +220,11 @@ export const merch: MerchProduct[] = [
     },
     {
       "slug": "tee",
-      "name": "High Octane Tee",
+      "name": "High Octane Coffee Tee",
       "category": "Apparel",
       "img": "/img/tees.png",
       "short": "Vintage-feel tee with the classic sunburst seal.",
-      "long": "Soft-hand cotton tee with the classic High Octane sunburst seal on the chest. Pre-washed for that just-right vintage feel.",
+      "long": "Soft-hand cotton tee with the classic High Octane Coffee sunburst seal on the chest. Pre-washed for that just-right vintage feel.",
       "price": 28,
       "comingSoon": true,
       "sizes": [

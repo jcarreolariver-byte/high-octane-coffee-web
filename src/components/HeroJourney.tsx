@@ -220,7 +220,7 @@ export default function HeroJourney() {
 
           {/* Body copy */}
           <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-ink/70 md:mx-0">
-            Every bag of High Octane begins on a mountainside in Salento. Follow the journey — harvested by hand,
+            Every bag of High Octane Coffee begins on a mountainside in Salento. Follow the journey — harvested by hand,
             dried by the sun, roasted with intention, brewed with care.
           </p>
 

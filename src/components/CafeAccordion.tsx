@@ -24,7 +24,7 @@ export default function CafeAccordion() {
               className="group relative min-w-0 cursor-pointer overflow-hidden rounded-2xl ring-1 ring-black/10 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
               style={{ flexGrow: isActive ? 6 : 1, flexBasis: 0 }}
             >
-              <img src={item.img} alt={item.name} className="absolute inset-0 h-full w-full object-cover" />
+              <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               <div
                 className={`absolute inset-0 transition-opacity duration-500 ${
                   isActive
@@ -62,7 +62,7 @@ export default function CafeAccordion() {
         {cafeItems.map((item) => (
           <div key={item.name} className="w-[80%] shrink-0 snap-center overflow-hidden rounded-2xl bg-ink text-white-cool">
             <div className="relative aspect-[4/5] overflow-hidden">
-              <img src={item.img} alt={item.name} className="h-full w-full object-cover" />
+              <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/85 to-transparent" />
             </div>
             <div className="p-5">

@@ -7,16 +7,16 @@ export const BRAND_GREEN = '#1E4E2E'
 
 // Local branded assets take priority — WC images are a fallback.
 const LOCAL_IMG = {
-  bourbon: '/img/bags/bourbon.png',
-  gesha: '/img/bags/gesha.png',
-  'honey-process': '/img/bags/honey.png',
-  castillo: '/img/bags/castillo.png',
-  'fuel-blend': '/img/bags/fuel.png',
-  'turbo-blend': '/img/bags/turbo.png',
-  'coffee-masters-kit': '/img/kit.png',
-  hoodie: '/img/hoodies.png',
-  cap: '/img/caps.png',
-  tee: '/img/tees.png',
+  bourbon: '/img/bags/bourbon.webp',
+  gesha: '/img/bags/gesha.webp',
+  'honey-process': '/img/bags/honey.webp',
+  castillo: '/img/bags/castillo.webp',
+  'fuel-blend': '/img/bags/fuel.webp',
+  'turbo-blend': '/img/bags/turbo.webp',
+  'coffee-masters-kit': '/img/kit.webp',
+  hoodie: '/img/hoodies.webp',
+  cap: '/img/caps.webp',
+  tee: '/img/tees.webp',
 }
 
 // Merch category → 'Gift Set' | 'Apparel' | 'Accessories'
@@ -103,7 +103,7 @@ export function toCoffee(wc) {
     name: wc.name,
     type: coffeeType(wc),
     color: BRAND_GREEN,
-    img: LOCAL_IMG[slug] || wc.images?.[0]?.src || '/img/bags/bourbon.png',
+    img: LOCAL_IMG[slug] || wc.images?.[0]?.src || '/img/bags/bourbon.webp',
     process: processAttr?.options[0] || 'Washed',
     altitude: altAttr?.options[0] || '',
     roast: roastAttr?.options[0] || 'Medium',

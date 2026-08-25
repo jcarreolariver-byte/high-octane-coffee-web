@@ -31,6 +31,8 @@ export default function CoffeeShop() {
                   <img
                     src={c.img}
                     alt={c.name}
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-full w-auto max-w-[220px] object-contain drop-shadow-[0_10px_14px_rgba(25,21,18,0.22)] transition-transform duration-500 ease-out group-hover:-translate-y-2"
                   />
                 </div>

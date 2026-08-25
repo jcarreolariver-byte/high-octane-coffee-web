@@ -98,18 +98,18 @@ export const brewMethods = [
 ]
 
 export const merch = [
-  { img: '/img/kit.png', label: 'Gift Set', name: 'Coffee Masters Kit', span: true },
-  { img: '/img/hoodies.png', label: 'Apparel', name: 'Hoodies', span: false },
-  { img: '/img/caps.png', label: 'Apparel', name: 'Caps', span: false },
+  { img: '/img/kit.webp', label: 'Gift Set', name: 'Coffee Masters Kit', span: true },
+  { img: '/img/hoodies.webp', label: 'Apparel', name: 'Hoodies', span: false },
+  { img: '/img/caps.webp', label: 'Apparel', name: 'Caps', span: false },
 ]
 
 export const cafeItems = [
-  { img: '/img/latte.jpg', tag: 'Coffee', name: 'Signature Latte', desc: 'House espresso, steamed milk, and that High Octane crema — the everyday ritual.' },
-  { img: '/img/pourover.jpg', tag: 'Coffee', name: 'Pour Over', desc: 'Hand-poured to spotlight the day’s featured Colombian lot. Bright and clean.' },
-  { img: '/img/cafe-waffle.jpg', tag: 'Eatery', name: 'Caramel Waffle', desc: 'Golden, crisp-edged waffles finished with house caramel. Weekend fuel.' },
-  { img: '/img/cafe-sundae.jpg', tag: 'Creamery', name: 'Strawberry Sundae', desc: 'House-made creamery ice cream, fresh strawberries, and all the trimmings.' },
-  { img: '/img/cafe-acai.jpg', tag: 'Creamery', name: 'Açaí Bowl', desc: 'Blended açaí topped with fruit, granola and coconut. Bright and energizing.' },
-  { img: '/img/cafe-pastries.jpg', tag: 'Eatery', name: 'Fresh Pastries', desc: 'Baked in-house daily — the perfect companion to your cup.' },
+  { img: '/img/latte.webp', tag: 'Coffee', name: 'Signature Latte', desc: 'House espresso, steamed milk, and that High Octane crema — the everyday ritual.' },
+  { img: '/img/pourover.webp', tag: 'Coffee', name: 'Pour Over', desc: 'Hand-poured to spotlight the day’s featured Colombian lot. Bright and clean.' },
+  { img: '/img/cafe-waffle.webp', tag: 'Eatery', name: 'Caramel Waffle', desc: 'Golden, crisp-edged waffles finished with house caramel. Weekend fuel.' },
+  { img: '/img/cafe-sundae.webp', tag: 'Creamery', name: 'Strawberry Sundae', desc: 'House-made creamery ice cream, fresh strawberries, and all the trimmings.' },
+  { img: '/img/cafe-acai.webp', tag: 'Creamery', name: 'Açaí Bowl', desc: 'Blended açaí topped with fruit, granola and coconut. Bright and energizing.' },
+  { img: '/img/cafe-pastries.webp', tag: 'Eatery', name: 'Fresh Pastries', desc: 'Baked in-house daily — the perfect companion to your cup.' },
 ]
 
 export const HOURS = [

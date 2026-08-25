@@ -93,7 +93,7 @@ export default function Preloader() {
 
       <img
         ref={logoRef}
-        src="/img/logo.png"
+        src="/img/logo.webp"
         alt="High Octane Coffee"
         style={{ opacity: 0, willChange: 'transform' }}
         className="relative z-10 w-[clamp(200px,30vw,320px)] drop-shadow-[0_20px_50px_rgba(0,0,0,0.6)]"

@@ -48,7 +48,7 @@ export default function Nav() {
         <Link to="/" aria-label="High Octane Coffee — home" className="group flex items-center gap-2.5">
           <img
             id="navLogo"
-            src="/img/logo.png"
+            src="/img/logo.webp"
             alt="High Octane Coffee"
             className={cn(
               'h-11 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-200 group-hover:scale-105',

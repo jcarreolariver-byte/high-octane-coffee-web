@@ -35,6 +35,8 @@ export default function Coffee() {
                   <img
                     src={c.img}
                     alt={`${c.name} coffee bag`}
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-full w-auto max-w-[210px] object-contain drop-shadow-[0_9px_12px_rgba(25,21,18,0.2)] transition-transform duration-500 ease-out group-hover:-translate-y-2"
                   />
                 </div>

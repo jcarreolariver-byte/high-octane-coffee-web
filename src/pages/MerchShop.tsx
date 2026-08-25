@@ -29,6 +29,8 @@ export default function MerchShop() {
                   <img
                     src={m.img}
                     alt={m.name}
+                    loading="lazy"
+                    decoding="async"
                     className={
                       m.comingSoon
                         ? 'h-full w-full object-cover grayscale opacity-60 transition-transform duration-700 group-hover:scale-105'

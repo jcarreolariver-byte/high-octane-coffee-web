@@ -88,7 +88,7 @@ const ScrollExpandMedia = ({
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               controls={false}
               disablePictureInPicture
               className="pointer-events-none h-full w-full object-cover"

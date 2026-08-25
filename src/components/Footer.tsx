@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="bg-blackbrand py-14 text-white-cool">
       <div className="mx-auto grid w-[90vw] max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <img src="/img/logo.png" alt="High Octane Coffee" className="h-24 w-auto" />
+          <img src="/img/logo.webp" alt="High Octane Coffee" className="h-24 w-auto" />
           <p className="mt-4 max-w-xs text-sm text-white-cool/55">
             100% Colombian coffee, imported weekly and roasted fresh. Coffee, Creamery &amp; Eatery in downtown
             Monroe, NC.

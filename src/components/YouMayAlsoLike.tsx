@@ -110,6 +110,8 @@ export default function YouMayAlsoLike({
                   <img
                     src={rec.p.img}
                     alt={rec.p.name}
+                    loading="lazy"
+                    decoding="async"
                     className={
                       isCoffee
                         ? 'max-h-full w-auto max-w-[130px] object-contain drop-shadow-[0_8px_10px_rgba(25,21,18,0.2)]'

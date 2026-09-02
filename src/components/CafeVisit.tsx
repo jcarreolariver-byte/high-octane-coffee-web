@@ -1,5 +1,5 @@
 import { MapPin, Phone, Navigation } from 'lucide-react'
-import { Reveal, Eyebrow, IconInstagram, IconFacebook, IconTikTok } from './ui'
+import { Reveal, IconInstagram, IconFacebook, IconTikTok } from './ui'
 import CafeAccordion from './CafeAccordion'
 import { HOURS, CONTACT } from '@/data'
 

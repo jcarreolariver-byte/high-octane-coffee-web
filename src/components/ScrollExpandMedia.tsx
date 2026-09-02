@@ -97,7 +97,7 @@ const ScrollExpandMedia = ({
               className="pointer-events-none h-full w-full object-cover"
             />
           ) : (
-            <img src={mediaSrc} alt={title || 'Media'} className="h-full w-full object-cover" />
+            <img src={mediaSrc} alt={words.join(' ') || 'Media'} className="h-full w-full object-cover" />
           )}
           <motion.div className="absolute inset-0 bg-ink" style={{ opacity: mediaOverlay }} />
           <div className="pointer-events-none absolute inset-3 rounded-[14px] border border-white/10" />

@@ -49,7 +49,11 @@ export default function CafeVisit() {
         <div className="relative mx-auto grid w-[90vw] max-w-6xl grid-cols-1 items-stretch gap-12 md:grid-cols-2">
           <div>
             <Reveal>
-              <Eyebrow className="text-white-cool/85">Find Us</Eyebrow>
+              {/* Custom eyebrow con máximo contraste sobre bg-green-deep */}
+              <div className="font-mono inline-flex items-center gap-3 text-[0.75rem] font-bold uppercase tracking-[0.22em] text-white-cool">
+                <span className="h-[2px] w-10 bg-white-cool/70" />
+                Find Us
+              </div>
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display display-tight mt-5 text-[clamp(2.2rem,5vw,4rem)] text-white-cool">

@@ -130,6 +130,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Sundaes',
         subtitle: 'Piled High & Made to Share',
+        image: '/img/menu/sundae.webp',
         items: [
           { name: 'Banana Split', price: 7.95, desc: 'Fresh banana, vanilla, chocolate & strawberry with whipped cream', favorite: true },
           { name: 'High Octane Sundae', price: 7.9, desc: 'Vanilla & butter pecan, chocolate & caramel, pecans & cherry' },

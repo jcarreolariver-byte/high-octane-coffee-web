@@ -139,7 +139,7 @@ console.log(`✓ Wrote ${OUT}`)
 // SITE_URL viene de la env (fallback a producción para no romper el sitemap).
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://highoctaneco.com').replace(/\/+$/, '')
 const SITEMAP_OUT = resolve(REPO_ROOT, 'public/sitemap.xml')
-const STATIC_ROUTES = ['/', '/coffee', '/merch']
+const STATIC_ROUTES = ['/', '/coffee', '/menu', '/merch']
 const today = new Date().toISOString().slice(0, 10)
 const urls = [
   ...STATIC_ROUTES.map((p) => ({ loc: `${SITE_URL}${p}`, priority: p === '/' ? '1.0' : '0.9' })),

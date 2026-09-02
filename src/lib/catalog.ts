@@ -113,8 +113,8 @@ export const coffees: CoffeeProduct[] = [
       "price": 23.25
     },
     {
-      "slug": "fuel-blend",
-      "name": "Fuel Blend",
+      "slug": "premium-blend",
+      "name": "Premium Blend",
       "type": "Signature Blend",
       "color": "#1E4E2E",
       "img": "/img/bags/fuel.webp",
@@ -127,13 +127,13 @@ export const coffees: CoffeeProduct[] = [
         "Citrus Zest"
       ],
       "short": "Our daily driver — the one that gets everyone moving.",
-      "long": "A smooth, balanced blend combining the brightness of Bourbon with the rich chocolate notes of Castillo. Brown sugar sweetness, deep cocoa, and a lift of citrus zest.",
+      "long": "A smooth, balanced blend combining the brightness of Bourbon with the rich chocolate notes of Castillo.",
       "story": "Blended in-house by our roast team — this is the cup that pours the fastest at the café. Every batch is tuned to be the perfect everyday brew: bright, balanced, and never boring.",
       "price": 26.95
     },
     {
-      "slug": "turbo-blend",
-      "name": "Turbo Blend",
+      "slug": "signature-blend",
+      "name": "Signature Blend",
       "type": "Signature Blend",
       "color": "#1E4E2E",
       "img": "/img/bags/turbo.webp",
@@ -146,7 +146,7 @@ export const coffees: CoffeeProduct[] = [
         "White Chocolate"
       ],
       "short": "For the days you want something special in the cup.",
-      "long": "An elevated blend showcasing the floral complexity of Gesha and the creamy sweetness of Honey Process. Orange blossom aromatics, warm honey, and a silky white chocolate finish.",
+      "long": "An elevated blend showcasing the floral complexity of Gesha and the creamy sweetness of Honey Process coffee.",
       "story": "Our special-occasion blend — combining our two most refined lots into a cup with real depth. Reserved for slow mornings and long conversations.",
       "price": 26.95
     }

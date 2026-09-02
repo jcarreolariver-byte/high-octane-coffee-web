@@ -14,18 +14,9 @@ export default function CafeVisit() {
           <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <Reveal>
-                <Eyebrow light>File 006 — The Café</Eyebrow>
-              </Reveal>
-              <Reveal delay={0.05}>
-                <h2 className="font-display display-tight mt-5 text-[clamp(2.2rem,5.5vw,4.5rem)] text-ink">
+                <h2 className="font-display display-tight text-[clamp(2.2rem,5.5vw,4.5rem)] text-ink">
                   MORE THAN <span className="text-green-deep">BEANS</span>
                 </h2>
-              </Reveal>
-              <Reveal delay={0.1}>
-                <p className="mt-4 max-w-lg text-ink/60">
-                  The coffee is the point — but the café is where you taste it at its source. Coffee, Creamery &amp;
-                  Eatery in downtown Monroe.
-                </p>
               </Reveal>
             </div>
             <Reveal delay={0.1}>
@@ -62,7 +53,7 @@ export default function CafeVisit() {
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="font-display display-tight mt-5 text-[clamp(2.2rem,5vw,4rem)] text-white-cool">
-                VISIT THE <span className="text-green-lit">CAFÉ</span>
+                GET YOUR <span className="text-green-lit">TUNE UP</span> AT THE SHOP
               </h2>
             </Reveal>
             <Reveal delay={0.1}>

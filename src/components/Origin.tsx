@@ -1,10 +1,10 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { Reveal, Eyebrow } from './ui'
+import { Reveal } from './ui'
 
 const STATS = [
   { n: '100%', l: 'Colombian' },
-  { n: '1,900', l: 'masl peak' },
+  { n: '5,700', l: 'fasl peak' },
   { n: 'Weekly', l: 'Fresh imports' },
   { n: '2023', l: 'Est. Monroe NC' },
 ]
@@ -40,25 +40,41 @@ export default function Origin() {
         {/* text */}
         <div>
           <Reveal>
-            <Eyebrow light>File 004 — Origin</Eyebrow>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <h2 className="font-display display-tight mt-5 text-[clamp(2.2rem,5vw,4rem)] text-ink">
+            <h2 className="font-display display-tight text-[clamp(2.2rem,5vw,4rem)] text-ink">
               GROWN AT ALTITUDE,<br />
               <span className="text-green-deep">BREWED WITH PURPOSE</span>
             </h2>
           </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/70">
-              High Octane Coffee began with a simple belief: some of the finest coffee on earth grows in Colombia — and
-              it deserves to be tasted at its freshest.
+          {/* Lead paragraph — larger, sets the tone */}
+          <Reveal delay={0.08}>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/80">
+              High Octane Coffee began with a simple belief: some of the world's finest coffee is grown in Colombia.
             </p>
           </Reveal>
-          <Reveal delay={0.15}>
-            <p className="mt-4 max-w-lg text-ink/55">
-              We partner directly with family-owned farms in Salento, importing green coffee weekly and roasting it
-              fresh in Monroe. Every bag carries a story that starts thousands of feet above sea level and ends in
-              your cup.
+          {/* Body paragraphs — narrative */}
+          <Reveal delay={0.12}>
+            <p className="mt-4 max-w-lg text-ink/65">
+              That belief led us to partner directly with a family-owned farm in the mountains of Salento, Quindío,
+              where our coffee journey begins. Our beans are carefully picked, roasted, and brought to High Octane
+              every week, allowing you to experience Colombian coffee at its freshest.
+            </p>
+          </Reveal>
+          <Reveal delay={0.16}>
+            <p className="mt-4 max-w-lg text-ink/65">
+              We're proud to support sustainable coffee farming and the hardworking Colombian growers behind every
+              bean. By building a direct relationship with our coffee partners, we help create a more sustainable
+              future for their farms and communities—while bringing their incredible coffee straight to your cup.
+            </p>
+          </Reveal>
+          {/* Closing tagline — italic + green accent, centered feel */}
+          <Reveal delay={0.2}>
+            <p className="font-script mt-6 max-w-lg text-[1.35rem] leading-snug text-green-deep">
+              From the mountains of Colombia to Monroe, North Carolina—fresh, authentic, and fueled by passion.
+            </p>
+          </Reveal>
+          <Reveal delay={0.24}>
+            <p className="mt-3 max-w-lg text-sm italic text-ink/55">
+              Every bag carries a story that starts thousands of feet above sea level and ends in your cup.
             </p>
           </Reveal>
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Reveal, Banner, StarRule, Star } from './ui'
+import { Reveal, Banner, StarRule } from './ui'
 import QuickAddButton from './QuickAddButton'
 import { coffees } from '@/lib/catalog'
 import { formatUSD } from '@/lib/cart'
@@ -16,11 +16,6 @@ export default function Coffee() {
           <p className="font-script mt-1 text-[clamp(1.1rem,2.5vw,1.6rem)] text-ink/70">
             Six signature coffees to brew at home
           </p>
-          <div className="font-mono mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[0.72rem] uppercase tracking-[0.16em] text-ink/60">
-            <span>Single Origin&nbsp; <b className="text-green">19.95–22.95</b></span>
-            <Star className="h-2.5 w-2.5 text-green" />
-            <span>Signature Blends&nbsp; <b className="text-green">19.95–25.95</b></span>
-          </div>
         </Reveal>
 
         <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
@@ -67,7 +62,7 @@ export default function Coffee() {
         </div>
 
         <Reveal className="mt-8 flex justify-center">
-          <Banner>100% Colombian · Roasted in Monroe</Banner>
+          <Banner>Real Colombian Coffee Grown by Real Colombians</Banner>
         </Reveal>
       </div>
     </section>

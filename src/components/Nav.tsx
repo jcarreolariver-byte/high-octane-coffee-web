@@ -9,6 +9,7 @@ import { formatUSD, useCart } from '@/lib/cart'
 
 const HOME_LINKS = [
   ['Coffee', '/coffee'],
+  ['Food Menu', '/menu'],
   ['Merch', '/merch'],
   ['Origin', '/#origin'],
   ['Visit Us', '/#cafe'],
@@ -45,19 +46,16 @@ export default function Nav() {
           solid ? 'bg-ink/92 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl' : 'bg-transparent',
         )}
       >
-        <Link to="/" aria-label="High Octane Coffee — home" className="group flex items-center gap-2.5">
+        <Link to="/" aria-label="High Octane Coffee — home" className="group flex items-center">
           <img
             id="navLogo"
             src="/img/logo.webp"
             alt="High Octane Coffee"
             className={cn(
-              'h-11 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-200 group-hover:scale-105',
+              'h-14 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-200 group-hover:scale-105 md:h-16',
               logoReady ? 'opacity-100' : 'opacity-0',
             )}
           />
-          <span className="font-display text-[0.92rem] leading-none tracking-tight text-white-cool">
-            HIGH <span className="text-green">OCTANE</span> COFFEE
-          </span>
         </Link>
 
         <ul className="hidden items-center gap-8 lg:flex">
@@ -214,8 +212,10 @@ function NavLink({
   large?: boolean
   onClick?: () => void
 }) {
-  // Route (/coffee, /merch) → RouterLink. Anchor (#origin, /#cafe) → plain <a> so it works from other pages.
-  const isRoute = href.startsWith('/') && !href.includes('#')
+  // Route (/coffee, /merch) → RouterLink. Anchor (#origin, /#cafe) → plain <a>.
+  // External URL (https://…) → <a target="_blank"> — usado por Food Menu que abre PDF externo.
+  const isExternal = /^https?:\/\//.test(href)
+  const isRoute = !isExternal && href.startsWith('/') && !href.includes('#')
   const cls = large
     ? 'font-display text-3xl text-white-cool'
     : 'font-mono group relative text-[0.72rem] uppercase tracking-[0.16em] text-white-cool/80 transition-colors hover:text-white-cool'
@@ -231,7 +231,12 @@ function NavLink({
       </Link>
     )
   return (
-    <a href={href} onClick={onClick} className={cls}>
+    <a
+      href={href}
+      onClick={onClick}
+      className={cls}
+      {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
       {children}
       {underline}
     </a>

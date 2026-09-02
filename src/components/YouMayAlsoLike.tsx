@@ -19,14 +19,14 @@ function pickRecs(currentSlug: string, category: 'coffee' | 'merch'): Rec[] {
 
   if (category === 'coffee') {
     const pair: Record<string, string> = {
-      bourbon: 'fuel-blend',
-      castillo: 'fuel-blend',
-      gesha: 'turbo-blend',
-      'honey-process': 'turbo-blend',
-      'fuel-blend': 'bourbon',
-      'turbo-blend': 'gesha',
+      bourbon: 'premium-blend',
+      castillo: 'premium-blend',
+      gesha: 'signature-blend',
+      'honey-process': 'signature-blend',
+      'premium-blend': 'bourbon',
+      'signature-blend': 'gesha',
     }
-    const pairSlug = pair[currentSlug] ?? 'fuel-blend'
+    const pairSlug = pair[currentSlug] ?? 'premium-blend'
     const pairCoffee = coffees.find((c) => c.slug === pairSlug) ?? coffees[0]
 
     // If merch is not available yet, suggest 2 other coffees instead
@@ -55,20 +55,20 @@ function pickRecs(currentSlug: string, category: 'coffee' | 'merch'): Rec[] {
 
   // Merch page: 1 other available merch + 2 flagship coffees
   const otherMerch = availableMerch.find((m) => m.slug !== currentSlug)
-  const fuel = coffees.find((c) => c.slug === 'fuel-blend')!
-  const turbo = coffees.find((c) => c.slug === 'turbo-blend')!
+  const premium = coffees.find((c) => c.slug === 'premium-blend')!
+  const signature = coffees.find((c) => c.slug === 'signature-blend')!
   if (otherMerch) {
     return [
       { kind: 'merch', p: otherMerch },
-      { kind: 'coffee', p: fuel },
-      { kind: 'coffee', p: turbo },
+      { kind: 'coffee', p: premium },
+      { kind: 'coffee', p: signature },
     ]
   }
   // All merch coming-soon: recommend 3 coffees
   const bourbon = coffees.find((c) => c.slug === 'bourbon')!
   return [
-    { kind: 'coffee', p: fuel },
-    { kind: 'coffee', p: turbo },
+    { kind: 'coffee', p: premium },
+    { kind: 'coffee', p: signature },
     { kind: 'coffee', p: bourbon },
   ]
 }

@@ -8,7 +8,7 @@ export default function Footer() {
         <div>
           <img src="/img/logo.webp" alt="High Octane Coffee" className="h-24 w-auto" />
           <p className="mt-4 max-w-xs text-sm text-white-cool/55">
-            100% Colombian coffee, imported weekly and roasted fresh. Coffee, Creamery &amp; Eatery in downtown
+            Real Colombian Coffee Grown by Real Colombians. Imported weekly and roasted fresh in downtown
             Monroe, NC.
           </p>
           <div className="mt-6 flex gap-3">
@@ -52,7 +52,7 @@ export default function Footer() {
 
       <div className="mx-auto mt-12 flex w-[90vw] max-w-6xl flex-col justify-between gap-3 border-t border-white/10 pt-6 text-[0.72rem] text-white-cool/45 md:flex-row">
         <span className="font-mono">© {new Date().getFullYear()} High Octane Coffee · Monroe, NC · Since 2023</span>
-        <span className="font-mono">Fuel your day ✦ 100% Colombian</span>
+        <span className="font-mono">Fuel your day ✦ Real Colombian Coffee</span>
       </div>
     </footer>
   )

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.5.1
+ * Version:     1.5.2
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -82,7 +82,7 @@ add_filter('mailpoet_confirmation_email_body', function ($body, $subscriber, $se
     $html .= '<tr><td style="background:#1E4E2E; padding:28px 0; text-align:center;">';
     $html .= '<img src="' . esc_url($logo_url) . '" alt="High Octane Coffee" width="64" height="64" style="display:inline-block;border:0;"/>';
     $html .= '<div style="font-family:\'Alfa Slab One\',Georgia,serif; color:#F7F1E5; font-size:24px; letter-spacing:0.04em; margin-top:8px;">HIGH OCTANE COFFEE</div>';
-    $html .= '<div style="font-family:ui-monospace,Menlo,monospace; color:rgba(247,241,229,0.75); font-size:11px; letter-spacing:0.24em; text-transform:uppercase; margin-top:4px;">100% Colombian · Monroe, NC</div>';
+    $html .= '<div style="font-family:ui-monospace,Menlo,monospace; color:rgba(247,241,229,0.75); font-size:11px; letter-spacing:0.24em; text-transform:uppercase; margin-top:4px;">Real Colombian Coffee · Monroe, NC</div>';
     $html .= '</td></tr>';
     // Cuerpo
     $html .= '<tr><td style="padding:36px 32px 32px; color:#191512;">';
@@ -148,7 +148,7 @@ add_action('woocommerce_email_header', function ($email_heading, $email) {
         HIGH OCTANE COFFEE
       </div>
       <div style="font-family: ui-monospace, Menlo, monospace; color:rgba(247,241,229,0.75); font-size:11px; letter-spacing:0.24em; text-transform:uppercase; margin-top:4px;">
-        100% Colombian · Monroe, NC
+        Real Colombian Coffee · Monroe, NC
       </div>
     </div>
     <div style="height:6px; background: repeating-linear-gradient(90deg, #1E4E2E 0 12px, transparent 12px 20px);"></div>

@@ -42,7 +42,7 @@ export default function Nav() {
     <>
       <nav
         className={cn(
-          'fixed inset-x-0 top-0 z-[100] flex h-[74px] items-center justify-between px-[5vw] transition-all duration-500',
+          'fixed inset-x-0 top-0 z-[100] flex h-[88px] items-center justify-between px-[5vw] transition-all duration-500',
           solid ? 'bg-ink/92 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl' : 'bg-transparent',
         )}
       >
@@ -52,7 +52,7 @@ export default function Nav() {
             src="/img/logo.webp"
             alt="High Octane Coffee"
             className={cn(
-              'h-14 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-200 group-hover:scale-105 md:h-16',
+              'h-16 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-200 group-hover:scale-105 md:h-20',
               logoReady ? 'opacity-100' : 'opacity-0',
             )}
           />

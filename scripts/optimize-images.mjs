@@ -17,6 +17,7 @@ const TARGETS = [
   { dir: 'bags',       maxWidth: 800,  quality: 85 }, // grids de café
   { dir: 'bags-hero',  maxWidth: 1200, quality: 88 }, // hero animations
   { dir: 'journey',    maxWidth: 1400, quality: 82 }, // journey scroll
+  { dir: 'menu',       maxWidth: 900,  quality: 80 }, // menu section thumbnails
   { dir: '',           maxWidth: 1600, quality: 82, only: [
     'logo.png','hero-mountains.png','coffee-bag.png','beans-texture.png',
     'espresso-pour.png','origin-cherries.png','farmers.jpg','kit.png',

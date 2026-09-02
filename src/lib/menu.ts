@@ -14,6 +14,7 @@ export type MenuSection = {
   subtitle?: string
   items: MenuItem[]
   note?: string
+  image?: string
 }
 
 export type MenuGroup = {
@@ -30,6 +31,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Fill Your Tank',
         subtitle: 'Signature Sandwiches · Salad or Chips',
+        image: '/img/menu/sandwich.webp',
         items: [
           { name: 'New York Mood', price: 15.95, desc: 'Roast beef, coleslaw, 1000 island & swiss on marble rye', favorite: true },
           { name: 'Roast Beef Reuben', price: 15.95, desc: 'Roast beef, sauerkraut, spicy brown mustard & provolone on marble rye' },
@@ -48,6 +50,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Waffle Bar',
         subtitle: 'Golden, Loaded & Made Fresh',
+        image: '/img/menu/waffle.webp',
         items: [
           { name: 'Nutella Waffle', price: 13.95, desc: 'Nutella, fresh strawberries, banana & whipped cream', favorite: true },
           { name: 'Blueberry Sensation', price: 13.95, desc: 'Greek yogurt, granola, blueberries & honey' },
@@ -75,6 +78,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Parfaits',
         subtitle: 'Greek Yogurt · Granola · Fresh Fruit',
+        image: '/img/menu/parfait.webp',
         items: [
           { name: 'Banana & Strawberry', price: 9.35, desc: 'Yogurt, granola, banana & strawberries' },
           { name: 'Blueberry Parfait', price: 9.35, desc: 'Yogurt, granola & fresh blueberries' },
@@ -84,6 +88,7 @@ export const MENU: MenuGroup[] = [
       {
         title: "Bagels & Lil' Racers",
         subtitle: 'Fresh-Baked & Kid-Approved',
+        image: '/img/menu/bagel.webp',
         items: [
           { name: 'Fresh-Baked Bagel', price: 9.35, desc: 'Plain, everything, asiago, blueberry or garlic tomato · cream cheese or butter' },
           { name: 'PB & J Sandwich', price: 9.35, desc: 'Peanut butter & jelly · served with fruit or chips' },
@@ -99,6 +104,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Coffee',
         subtitle: 'Real Colombian · Hand Pulled',
+        image: '/img/menu/coffee.webp',
         items: [
           { name: 'Espresso', price: 3.5, desc: 'Rich double shot, straight from the source' },
           { name: 'Americano', price: 3.95, desc: 'Espresso lengthened with hot water' },
@@ -113,6 +119,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Ice Cream',
         subtitle: "Cow Town · Hershey's Hand-Scooped",
+        image: '/img/menu/ice-cream.webp',
         items: [
           { name: 'Large — 3 Scoops', price: 7.95 },
           { name: 'Medium — 2 Scoops', price: 6.47 },
@@ -134,6 +141,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Real Milk Shake',
         subtitle: "Hand-Spun · Any Hershey's Flavor",
+        image: '/img/menu/milkshake.webp',
         items: [
           { name: '20 oz Shake', price: 7.97, desc: 'Thick, creamy & loaded — pick your flavor' },
           { name: '16 oz Shake', price: 6.85, desc: 'Classic size, same big flavor' },
@@ -142,6 +150,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Smoothies',
         subtitle: 'Real Fruit · Blended to Order',
+        image: '/img/menu/smoothie.webp',
         items: [
           { name: '20 oz Smoothie', price: 7.95 },
           { name: '16 oz Smoothie', price: 6.75 },
@@ -150,6 +159,7 @@ export const MENU: MenuGroup[] = [
       {
         title: 'Acai Bowls',
         subtitle: 'Fresh, Cold & Loaded',
+        image: '/img/menu/acai.webp',
         items: [
           { name: 'High Octane Bowl', price: 12.75, desc: 'Granola, banana, strawberry, coconut, condensed milk, Nutella & chia', favorite: true },
           { name: 'Peanut Butter Bowl', price: 12.35, desc: 'Granola, banana, peanut butter, choco chips & chia' },

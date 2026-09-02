@@ -6,7 +6,8 @@ interface ScrollExpandMediaProps {
   mediaSrc: string
   posterSrc?: string
   bgImageSrc: string
-  title?: string
+  title?: string | string[]
+  titleAccent?: string   // línea pequeña debajo del título (ej: "& EATERY")
   subtitle?: ReactNode
   scrollToExpand?: string
   children?: ReactNode
@@ -24,6 +25,7 @@ const ScrollExpandMedia = ({
   posterSrc,
   bgImageSrc,
   title,
+  titleAccent,
   subtitle,
   scrollToExpand,
   children,
@@ -59,7 +61,8 @@ const ScrollExpandMedia = ({
   // scroll cue disappears quickly
   const cueOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0])
 
-  const words = title ? title.split(' ') : []
+  // title puede ser string (se splitea por espacios) o string[] (una línea por item)
+  const words = Array.isArray(title) ? title : title ? title.split(' ') : []
 
   return (
     <section
@@ -113,6 +116,14 @@ const ScrollExpandMedia = ({
               {w}
             </motion.h1>
           ))}
+          {titleAccent && (
+            <motion.p
+              className="font-display ink-rough text-white-cool mt-2 text-[clamp(1rem,3.2vw,2rem)] tracking-[0.06em] [text-shadow:0_3px_10px_rgba(0,0,0,0.55)]"
+              style={{ x: words.length % 2 === 0 ? textShiftNeg : textShift }}
+            >
+              {titleAccent}
+            </motion.p>
+          )}
         </div>
 
         {/* subtitle + scroll cue at the bottom */}

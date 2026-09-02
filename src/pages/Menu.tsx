@@ -61,6 +61,18 @@ export default function Menu() {
           {group.sections.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.05}>
               <section>
+                {/* Section image — decorativa arriba del header cuando hay foto */}
+                {s.image && (
+                  <div className="mb-5 aspect-[16/9] overflow-hidden rounded-md border-2 border-ink/10">
+                    <img
+                      src={s.image}
+                      alt={s.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                    />
+                  </div>
+                )}
                 {/* Section header */}
                 <div className="text-center">
                   <div className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.22em] text-green">

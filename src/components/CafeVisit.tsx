@@ -1,4 +1,5 @@
-import { MapPin, Phone, Navigation } from 'lucide-react'
+import { MapPin, Phone, Navigation, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Reveal, IconInstagram, IconFacebook, IconTikTok } from './ui'
 import CafeAccordion from './CafeAccordion'
 import { HOURS, CONTACT } from '@/data'
@@ -21,7 +22,7 @@ export default function CafeVisit() {
             </div>
             <Reveal delay={0.1}>
               <p className="font-mono hidden text-[0.66rem] uppercase tracking-[0.2em] text-ink/40 md:block">
-                Hover to explore →
+                Hover · Click to view on menu →
               </p>
             </Reveal>
           </div>
@@ -31,12 +32,20 @@ export default function CafeVisit() {
           </Reveal>
 
           <Reveal delay={0.15}>
-            <div className="mt-10 flex justify-center">
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              {/* CTA principal — Ver menú completo */}
+              <Link
+                to="/menu"
+                className="font-mono inline-flex items-center gap-2 rounded-sm bg-green px-8 py-3.5 text-[0.78rem] font-bold uppercase tracking-[0.14em] text-white-cool shadow-[0_8px_0_-2px_rgba(14,61,27,0.35)] transition-transform hover:-translate-y-0.5"
+              >
+                See Full Menu <ArrowRight className="h-4 w-4" />
+              </Link>
+              {/* CTA secundario — visitar la cafetería */}
               <a
                 href="#visit"
-                className="font-mono inline-flex items-center gap-2 rounded-sm bg-ink px-7 py-3.5 text-[0.76rem] font-bold uppercase tracking-[0.14em] text-white-cool shadow-[0_8px_0_-2px_rgba(0,0,0,0.25)] transition-transform hover:-translate-y-0.5"
+                className="font-mono inline-flex items-center gap-2 rounded-sm border-2 border-ink bg-transparent px-7 py-3 text-[0.76rem] font-bold uppercase tracking-[0.14em] text-ink transition-transform hover:-translate-y-0.5"
               >
-                Visit Us <Navigation className="h-4 w-4 text-green-lit" />
+                Visit Us <Navigation className="h-4 w-4 text-green" />
               </a>
             </div>
           </Reveal>

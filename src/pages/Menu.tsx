@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { Reveal, Banner, StarRule } from '@/components/ui'
-import { MENU } from '@/lib/menu'
+import { MENU, sectionSlug, findGroupBySection } from '@/lib/menu'
 import { formatUSD } from '@/lib/cart'
 
 /**
@@ -12,7 +13,35 @@ import { formatUSD } from '@/lib/cart'
  */
 export default function Menu() {
   const [activeGroup, setActiveGroup] = useState(0)
+  const [highlightedItem, setHighlightedItem] = useState<string | null>(null)
+  const location = useLocation()
   const group = MENU[activeGroup]
+
+  // Deep-link: /menu#<section-slug>?item=<item-name> desde otras partes del
+  // sitio (ej. CafeAccordion). Activa la tab correcta, hace scroll a la
+  // sección, y opcionalmente resalta un item por 3 segundos.
+  useEffect(() => {
+    const hash = location.hash.replace(/^#/, '')
+    const params = new URLSearchParams(location.search)
+    const itemName = params.get('item')
+
+    if (!hash) return
+
+    const groupIdx = findGroupBySection(hash)
+    if (groupIdx >= 0) setActiveGroup(groupIdx)
+
+    // Espera un tick para que el tab se cambie y renderice antes de scroll
+    const t = setTimeout(() => {
+      const el = document.getElementById(`section-${hash}`)
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      if (itemName) {
+        setHighlightedItem(itemName)
+        setTimeout(() => setHighlightedItem(null), 3000)
+      }
+    }, 100)
+
+    return () => clearTimeout(t)
+  }, [location.hash, location.search])
 
   return (
     <main className="grain relative min-h-screen bg-white-cool pb-24 pt-24 text-ink md:pt-28">
@@ -60,7 +89,7 @@ export default function Menu() {
         <div className="mt-14 grid grid-cols-1 gap-x-14 gap-y-14 md:grid-cols-2">
           {group.sections.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.05}>
-              <section>
+              <section id={`section-${sectionSlug(s.title)}`} className="scroll-mt-24">
                 {/* Section image — decorativa arriba del header cuando hay foto */}
                 {s.image && (
                   <div className="mb-5 aspect-[16/9] overflow-hidden rounded-md border-2 border-ink/10">
@@ -88,8 +117,18 @@ export default function Menu() {
 
                 {/* Items */}
                 <ul className="mt-5 space-y-4">
-                  {s.items.map((it) => (
-                    <li key={it.name} className="border-b border-dashed border-ink/12 pb-4 last:border-0">
+                  {s.items.map((it) => {
+                    const isHighlighted = highlightedItem === it.name
+                    return (
+                    <li
+                      key={it.name}
+                      className={
+                        'border-b border-dashed border-ink/12 pb-4 last:border-0 transition-all duration-500 ' +
+                        (isHighlighted
+                          ? '-mx-3 rounded-md border border-solid border-green bg-green/8 px-3 py-3 shadow-[0_0_0_3px_rgba(30,78,46,0.15)] animate-pulse'
+                          : '')
+                      }
+                    >
                       <div className="flex items-baseline gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-baseline gap-2">
@@ -112,7 +151,7 @@ export default function Menu() {
                         </div>
                       </div>
                     </li>
-                  ))}
+                  )})}
                 </ul>
 
                 {s.note && (

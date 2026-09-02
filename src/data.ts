@@ -103,13 +103,16 @@ export const merch = [
   { img: '/img/caps.webp', label: 'Apparel', name: 'Caps', span: false },
 ]
 
+// menuSection = slug de la sección en /menu (ver src/lib/menu.ts, sección.title
+// slugificado). item = nombre exacto del item en esa sección — opcional; si
+// existe, el menú lo resalta brevemente al aterrizar.
 export const cafeItems = [
-  { img: '/img/latte.webp', tag: 'Coffee', name: 'Signature Latte', desc: 'House espresso, steamed milk, and that High Octane crema — the everyday ritual.' },
-  { img: '/img/pourover.webp', tag: 'Coffee', name: 'Pour Over', desc: 'Hand-poured to spotlight the day’s featured Colombian lot. Bright and clean.' },
-  { img: '/img/cafe-waffle.webp', tag: 'Eatery', name: 'Caramel Waffle', desc: 'Golden, crisp-edged waffles finished with house caramel. Weekend fuel.' },
-  { img: '/img/cafe-sundae.webp', tag: 'Creamery', name: 'Strawberry Sundae', desc: 'House-made creamery ice cream, fresh strawberries, and all the trimmings.' },
-  { img: '/img/cafe-acai.webp', tag: 'Creamery', name: 'Açaí Bowl', desc: 'Blended açaí topped with fruit, granola and coconut. Bright and energizing.' },
-  { img: '/img/cafe-pastries.webp', tag: 'Eatery', name: 'Fresh Pastries', desc: 'Baked in-house daily — the perfect companion to your cup.' },
+  { img: '/img/latte.webp',         tag: 'Coffee',   name: 'Signature Latte',   desc: 'House espresso, steamed milk, and that High Octane crema — the everyday ritual.', menuSection: 'coffee',     item: 'Latte' },
+  { img: '/img/pourover.webp',      tag: 'Coffee',   name: 'Pour Over',         desc: 'Hand-poured to spotlight the day’s featured Colombian lot. Bright and clean.',  menuSection: 'coffee' },
+  { img: '/img/cafe-waffle.webp',   tag: 'Eatery',   name: 'Caramel Waffle',    desc: 'Golden, crisp-edged waffles finished with house caramel. Weekend fuel.',       menuSection: 'waffle-bar', item: 'Caramel Waffle' },
+  { img: '/img/cafe-sundae.webp',   tag: 'Creamery', name: 'Strawberry Sundae', desc: 'House-made creamery ice cream, fresh strawberries, and all the trimmings.',    menuSection: 'sundaes',    item: 'Strawberry Cheesecake' },
+  { img: '/img/cafe-acai.webp',     tag: 'Creamery', name: 'Açaí Bowl',         desc: 'Blended açaí topped with fruit, granola and coconut. Bright and energizing.',  menuSection: 'acai-bowls', item: 'High Octane Bowl' },
+  { img: '/img/cafe-pastries.webp', tag: 'Eatery',   name: 'Fresh Pastries',    desc: 'Baked in-house daily — the perfect companion to your cup.',                     menuSection: "bagels-lil-racers" },
 ]
 
 export const HOURS = [

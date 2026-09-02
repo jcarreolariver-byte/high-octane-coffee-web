@@ -23,6 +23,27 @@ export type MenuGroup = {
   sections: MenuSection[]
 }
 
+/** Genera un slug URL-safe de un título de sección. Usado para anclas
+ *  en /menu (ej. '/menu#waffle-bar'). Se calcula on-demand — no se
+ *  necesita almacenar en la data. */
+export function sectionSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+/** Encuentra el índice del grupo (0=Eatery, 1=Coffee/Drinks) que contiene
+ *  la sección con el slug dado. Devuelve -1 si no existe. */
+export function findGroupBySection(slug: string): number {
+  for (let i = 0; i < MENU.length; i++) {
+    if (MENU[i].sections.some((s) => sectionSlug(s.title) === slug)) return i
+  }
+  return -1
+}
+
 export const MENU: MenuGroup[] = [
   {
     title: 'Eatery · Sandwiches · Waffles',

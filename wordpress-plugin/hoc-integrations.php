@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.5.2
+ * Version:     1.5.3
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -65,11 +65,17 @@ function hoc_notify_cafe_waitlist_signup($email, $product_name) {
  *  Reemplaza el genérico "Confirm your subscription" con uno que
  *  matchea la estética del sitio.
  * ============================================================ */
-add_filter('mailpoet_confirmation_email_subject', function ($subject, $subscriber) {
-    return 'Welcome to High Octane Coffee — one more step ☕';
+add_filter('mailpoet_confirmation_email_subject', function ($subject = '', $subscriber = null) {
+    try {
+        return 'Welcome to High Octane Coffee — one more step ☕';
+    } catch (\Throwable $e) {
+        error_log('[hoc] confirmation_subject error: ' . $e->getMessage());
+        return $subject;
+    }
 }, 10, 2);
 
-add_filter('mailpoet_confirmation_email_body', function ($body, $subscriber, $segments) {
+add_filter('mailpoet_confirmation_email_body', function ($body = '', $subscriber = null, $segments = []) {
+  try {
     $logo_url = defined('HOC_EMAIL_LOGO_URL')
         ? HOC_EMAIL_LOGO_URL
         : 'https://highoctaneco.com/wp-content/uploads/2026/08/hoc-email-logo.png';
@@ -106,6 +112,10 @@ add_filter('mailpoet_confirmation_email_body', function ($body, $subscriber, $se
     $html .= '</table></div>';
 
     return $html;
+  } catch (\Throwable $e) {
+    error_log('[hoc] confirmation_body error: ' . $e->getMessage());
+    return $body;
+  }
 }, 10, 3);
 
 /* ============================================================
@@ -116,17 +126,26 @@ add_filter('mailpoet_confirmation_email_body', function ($body, $subscriber, $se
  *  cargue y hacemos redirect verdadero al sitio nuevo.
  * ============================================================ */
 add_action('template_redirect', function () {
-    if (is_page('subscription-confirmed')) {
-        $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctainenc.netlify.app';
-        wp_redirect(rtrim($site, '/') . '/subscription-confirmed', 302);
-        exit;
+    try {
+        if (function_exists('is_page') && is_page('subscription-confirmed')) {
+            $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctainenc.netlify.app';
+            wp_redirect(rtrim($site, '/') . '/subscription-confirmed', 302);
+            exit;
+        }
+    } catch (\Throwable $e) {
+        error_log('[hoc] template_redirect error: ' . $e->getMessage());
     }
 }, 1);
 
 // Filter de respaldo por si MailPoet lo consume en alguna versión.
-add_filter('mailpoet_subscription_confirm_page_url', function ($url) {
-    $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctainenc.netlify.app';
-    return rtrim($site, '/') . '/subscription-confirmed';
+add_filter('mailpoet_subscription_confirm_page_url', function ($url = '') {
+    try {
+        $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctainenc.netlify.app';
+        return rtrim($site, '/') . '/subscription-confirmed';
+    } catch (\Throwable $e) {
+        error_log('[hoc] confirm_page_url error: ' . $e->getMessage());
+        return $url;
+    }
 }, 10, 1);
 
 /* ============================================================
@@ -135,7 +154,7 @@ add_filter('mailpoet_subscription_confirm_page_url', function ($url) {
  * ============================================================ */
 
 /** Header custom: verde brand + wordmark grande + logo. */
-add_action('woocommerce_email_header', function ($email_heading, $email) {
+add_action('woocommerce_email_header', function ($email_heading = '', $email = null) {
     // Logo cargado al WP media library — URL estable sin importar el dominio
     // del sitio nuevo. Reemplazar si se rota el archivo.
     $logo_url = defined('HOC_EMAIL_LOGO_URL')
@@ -182,7 +201,7 @@ add_action('woocommerce_email_footer', function () {
 }, 10);
 
 /** Inyectar CSS custom en emails para tipografía + tabla de productos. */
-add_filter('woocommerce_email_styles', function ($css) {
+add_filter('woocommerce_email_styles', function ($css = '') {
     $extra = '
       body { background:#F7F1E5 !important; font-family: Georgia, serif !important; }
       #wrapper { padding: 24px 0 !important; }
@@ -211,11 +230,16 @@ add_filter('woocommerce_email_styles', function ($css) {
  *  Filter — redirige el thank-you page al sitio nuevo cuando la
  *  orden trae la meta `_hoc_return_base`.
  * ============================================================ */
-add_filter('woocommerce_get_return_url', function ($return_url, $order) {
-    if (!$order instanceof WC_Order) return $return_url;
-    $base = $order->get_meta('_hoc_return_base');
-    if (!$base || !preg_match('#^https?://[^/]+#', $base)) return $return_url;
-    return rtrim($base, '/') . '/order/success/' . $order->get_id() . '?key=' . $order->get_order_key();
+add_filter('woocommerce_get_return_url', function ($return_url = '', $order = null) {
+    try {
+        if (!$order instanceof WC_Order) return $return_url;
+        $base = $order->get_meta('_hoc_return_base');
+        if (!$base || !preg_match('#^https?://[^/]+#', $base)) return $return_url;
+        return rtrim($base, '/') . '/order/success/' . $order->get_id() . '?key=' . $order->get_order_key();
+    } catch (\Throwable $e) {
+        error_log('[hoc] get_return_url error: ' . $e->getMessage());
+        return $return_url;
+    }
 }, 10, 2);
 
 /* ============================================================

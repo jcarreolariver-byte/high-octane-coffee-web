@@ -9,8 +9,11 @@ import type { Handler } from '@netlify/functions'
  * because rendering 6 coffees doesn't justify a 200-500ms round-trip on every
  * page load.
  *
- * Requires env: WC_URL, WC_KEY, WC_SECRET (server-side only — never shipped
- * to the browser). Because we auth server-side, drafts are returned too.
+ * Requires env: WC_URL + WP_USER + WP_APP_PASSWORD (server-side only —
+ * never shipped to the browser). Uses WP application password Basic Auth
+ * against wc/v3, which works exactly the same as WC consumer keys but
+ * with credentials we already need for the checkout functions. Because
+ * we auth server-side, drafts are returned too.
  *
  * Cached for CACHE_SECONDS in memory across warm invocations, so a burst of
  * checkout traffic doesn't hammer WordPress.
@@ -20,8 +23,8 @@ const CACHE_SECONDS = 60
 let cache: { at: number; body: string } | null = null
 
 export const handler: Handler = async (event) => {
-  const { WC_URL, WC_KEY, WC_SECRET } = process.env
-  if (!WC_URL || !WC_KEY || !WC_SECRET) {
+  const { WC_URL, WP_USER, WP_APP_PASSWORD } = process.env
+  if (!WC_URL || !WP_USER || !WP_APP_PASSWORD) {
     return { statusCode: 500, body: JSON.stringify({ error: 'server_misconfigured' }) }
   }
 
@@ -38,15 +41,13 @@ export const handler: Handler = async (event) => {
     }
   }
 
-  const qs = new URLSearchParams({
-    consumer_key: WC_KEY,
-    consumer_secret: WC_SECRET,
-    per_page: '100',
-    status: 'any',
-  })
+  const auth = 'Basic ' + Buffer.from(`${WP_USER}:${WP_APP_PASSWORD}`).toString('base64')
+  const qs = new URLSearchParams({ per_page: '100', status: 'any' })
 
   try {
-    const res = await fetch(`${WC_URL}/wp-json/wc/v3/products?${qs}`)
+    const res = await fetch(`${WC_URL}/wp-json/wc/v3/products?${qs}`, {
+      headers: { Authorization: auth },
+    })
     if (!res.ok) {
       return {
         statusCode: 502,

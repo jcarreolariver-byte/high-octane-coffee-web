@@ -18,7 +18,7 @@ export default function HeroMagazine() {
         slug: c.slug,
         name: c.name,
         color: c.color,
-        img: `/img/bags-hero/${c.slug === 'honey-process' ? 'honey' : c.slug === 'fuel-blend' ? 'fuel' : c.slug === 'turbo-blend' ? 'turbo' : c.slug}.png`,
+        img: `/img/bags-hero/${c.slug}.png`,
         type: c.type,
         notes: c.notes,
       })),

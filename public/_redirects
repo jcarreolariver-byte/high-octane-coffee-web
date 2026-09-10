@@ -12,6 +12,7 @@
 # Sources: /wp-sitemap-posts-page-1.xml + product sitemap, checked 2026-09-09.
 # -----------------------------------------------------------------------------
 /shop/*                       /coffee                        301!
+/coffee/honey-process         /coffee/honey                  301!
 /product/*                    /coffee                        301!
 /product-category/coffee/*    /coffee                        301!
 /product-category/merch/*     /merch                         301!

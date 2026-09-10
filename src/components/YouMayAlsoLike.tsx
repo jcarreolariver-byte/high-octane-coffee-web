@@ -22,7 +22,7 @@ function pickRecs(currentSlug: string, category: 'coffee' | 'merch'): Rec[] {
       bourbon: 'premium-blend',
       castillo: 'premium-blend',
       gesha: 'signature-blend',
-      'honey-process': 'signature-blend',
+      honey: 'signature-blend',
       'premium-blend': 'bourbon',
       'signature-blend': 'gesha',
     }

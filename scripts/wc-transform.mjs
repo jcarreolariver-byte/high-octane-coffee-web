@@ -9,10 +9,10 @@ export const BRAND_GREEN = '#1E4E2E'
 const LOCAL_IMG = {
   bourbon: '/img/bags/bourbon.webp',
   gesha: '/img/bags/gesha.webp',
-  'honey-process': '/img/bags/honey.webp',
+  honey: '/img/bags/honey.webp',
   castillo: '/img/bags/castillo.webp',
-  'premium-blend': '/img/bags/fuel.webp',
-  'signature-blend': '/img/bags/turbo.webp',
+  'premium-blend': '/img/bags/premium.webp',
+  'signature-blend': '/img/bags/signature.webp',
   'coffee-masters-kit': '/img/kit.webp',
   hoodie: '/img/hoodies.webp',
   cap: '/img/caps.webp',
@@ -136,7 +136,7 @@ export function toMerch(wc) {
  * Partition a WC product list into { coffees, merch }, respecting our own
  * ordering (Bourbon → Gesha → Honey → Castillo → Fuel → Turbo, kit → hoodie → cap → tee).
  */
-const COFFEE_ORDER = ['bourbon', 'gesha', 'honey-process', 'castillo', 'premium-blend', 'signature-blend']
+const COFFEE_ORDER = ['bourbon', 'gesha', 'honey', 'castillo', 'premium-blend', 'signature-blend']
 const MERCH_ORDER = ['coffee-masters-kit', 'hoodie', 'cap', 'tee']
 
 export function partition(wcProducts) {

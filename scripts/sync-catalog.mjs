@@ -2,10 +2,12 @@
 /**
  * Regenerates src/lib/catalog.ts from the client's WooCommerce store.
  *
- * Reads WC_URL, WC_KEY, WC_SECRET from env (or from ../scratchpad/hoc-wc.env
- * during local dev). Includes drafts, so hidden merch and unreleased coffees
- * still land in the catalog with `comingSoon: true` — the frontend will
- * disable purchase for them automatically.
+ * Auth: prefer WC keys (WC_URL/WC_KEY/WC_SECRET); fall back to WP app password
+ * basic auth (WC_URL/WP_USER/WP_APP_PASSWORD) — WC REST accepts both. Loads
+ * env from scratchpad files during local dev.
+ * Includes drafts, so hidden merch and unreleased coffees still land in the
+ * catalog with `comingSoon: true` — the frontend will disable purchase for
+ * them automatically.
  */
 import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -16,40 +18,45 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = resolve(__dirname, '..')
 const OUT = resolve(REPO_ROOT, 'src/lib/catalog.ts')
 
-// --- Env: prefer real env, fall back to scratchpad file for local dev ---
 function loadEnv() {
-  const need = ['WC_URL', 'WC_KEY', 'WC_SECRET']
-  if (need.every((k) => process.env[k])) return
-  // Look for hoc-wc.env in the session scratchpad (chmod 600, outside repo).
   const home = process.env.HOME || ''
   const candidates = [
-    // Session scratchpad path Claude uses in this project
     `/private/tmp/claude-501/-Users-juliocesararreolarivera-pruebas/b409f43c-fa37-4c3f-af4b-34addfb4934c/scratchpad/hoc-wc.env`,
+    `${home}/pruebas/scratchpad/hoc-wc.env`,
+    `${home}/pruebas/scratchpad/hoc-wp.env`,
     `${home}/.hoc-wc.env`,
   ]
   for (const p of candidates) {
     if (!existsSync(p)) continue
     for (const line of readFileSync(p, 'utf8').split('\n')) {
       const m = line.match(/^\s*([A-Z_]+)=(.*)$/)
-      if (m) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '')
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '')
     }
-    break
-  }
-  const missing = need.filter((k) => !process.env[k])
-  if (missing.length) {
-    console.error(`✗ Missing env: ${missing.join(', ')}`)
-    console.error('  Set them in your shell or in one of:')
-    for (const p of candidates) console.error(`    ${p}`)
-    process.exit(1)
   }
 }
 loadEnv()
 
-const { WC_URL, WC_KEY, WC_SECRET } = process.env
-const qs = new URLSearchParams({ consumer_key: WC_KEY, consumer_secret: WC_SECRET, per_page: '100', status: 'any' })
+const { WC_URL, WP_URL, WC_KEY, WC_SECRET, WP_USER, WP_APP_PASSWORD } = process.env
+const BASE = WC_URL || WP_URL
+if (!BASE) {
+  console.error('✗ Missing WC_URL or WP_URL')
+  process.exit(1)
+}
+let url, headers = {}
+if (WC_KEY && WC_SECRET) {
+  const qs = new URLSearchParams({ consumer_key: WC_KEY, consumer_secret: WC_SECRET, per_page: '100', status: 'any' })
+  url = `${BASE}/wp-json/wc/v3/products?${qs}`
+} else if (WP_USER && WP_APP_PASSWORD) {
+  const qs = new URLSearchParams({ per_page: '100', status: 'any' })
+  url = `${BASE}/wp-json/wc/v3/products?${qs}`
+  headers.Authorization = 'Basic ' + Buffer.from(`${WP_USER}:${WP_APP_PASSWORD}`).toString('base64')
+} else {
+  console.error('✗ Need either WC_KEY/WC_SECRET or WP_USER/WP_APP_PASSWORD')
+  process.exit(1)
+}
 
-console.log(`→ Fetching products from ${WC_URL} …`)
-const res = await fetch(`${WC_URL}/wp-json/wc/v3/products?${qs}`)
+console.log(`→ Fetching products from ${BASE} …`)
+const res = await fetch(url, { headers })
 if (!res.ok) {
   console.error(`✗ WC returned HTTP ${res.status}: ${await res.text()}`)
   process.exit(1)

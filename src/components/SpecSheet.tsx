@@ -2,21 +2,22 @@ import type { CoffeeProduct } from '@/lib/catalog'
 
 /**
  * Coffee ficha técnica — mirrors the boxed "spec table" printed on the new
- * bag design. Roast Level is shown as a 5-dot intensity meter, matching the
- * filled-circle pattern from the packaging (●●●○○ = Medium).
+ * bag design. Roast Level is shown as a 4-dot intensity meter — Medium sits
+ * at 2/4 (●●○○), matching how the client wants the medium roast to read
+ * visually (half-filled instead of majority-filled).
  */
 
 const ROAST_LEVEL: Record<CoffeeProduct['roast'], number> = {
   Light: 1,
-  Medium: 3,
-  'Medium-Dark': 4,
-  Dark: 5,
+  Medium: 2,
+  'Medium-Dark': 3,
+  Dark: 4,
 }
 
 function RoastMeter({ level }: { level: number }) {
   return (
-    <div className="flex items-center gap-1" aria-label={`Roast intensity ${level} of 5`}>
-      {[1, 2, 3, 4, 5].map((n) => {
+    <div className="flex items-center gap-1" aria-label={`Roast intensity ${level} of 4`}>
+      {[1, 2, 3, 4].map((n) => {
         const filled = n <= level
         return (
           <span

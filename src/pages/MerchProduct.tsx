@@ -75,7 +75,7 @@ export default function MerchProduct() {
               <img
                 src={product.img}
                 alt={product.name}
-                className={product.comingSoon ? 'h-full w-full object-cover grayscale opacity-70' : 'h-full w-full object-cover'}
+                className="h-full w-full object-cover"
               />
               {product.comingSoon && (
                 <div className="absolute inset-0 flex items-center justify-center">

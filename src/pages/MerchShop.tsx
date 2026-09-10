@@ -31,11 +31,7 @@ export default function MerchShop() {
                     alt={m.name}
                     loading="lazy"
                     decoding="async"
-                    className={
-                      m.comingSoon
-                        ? 'h-full w-full object-cover grayscale opacity-60 transition-transform duration-700 group-hover:scale-105'
-                        : 'h-full w-full object-cover transition-transform duration-700 group-hover:scale-105'
-                    }
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   {m.comingSoon && (
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -53,13 +49,15 @@ export default function MerchShop() {
                   <p className="mt-1.5 text-[0.85rem] leading-snug text-ink/60">{m.short}</p>
                   <div className="mt-auto flex items-center justify-between pt-4">
                     <div className="font-display text-lg text-ink">
-                      {m.comingSoon ? <span className="text-ink/40">TBD</span> : formatUSD(m.price)}
+                      {m.comingSoon ? (
+                        <span className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink/45">
+                          Coming Soon
+                        </span>
+                      ) : (
+                        formatUSD(m.price)
+                      )}
                     </div>
-                    <span className={
-                      m.comingSoon
-                        ? 'font-mono rounded-sm bg-ink/30 px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white-cool'
-                        : 'font-mono rounded-sm bg-ink px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white-cool'
-                    }>
+                    <span className="font-mono rounded-sm bg-green px-3 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white-cool">
                       {m.comingSoon ? 'Notify Me' : 'View'}
                     </span>
                   </div>

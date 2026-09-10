@@ -1,7 +1,33 @@
-/api/waitlist       /.netlify/functions/waitlist      200!
-/api/products       /.netlify/functions/products      200!
-/api/create-order          /.netlify/functions/create-order          200!
-/api/create-payment-intent /.netlify/functions/create-payment-intent 200!
-/api/order/:id             /.netlify/functions/order/:id             200!
-/*                  /index.html                        200
+# -----------------------------------------------------------------------------
+# API proxies to Netlify Functions
+# -----------------------------------------------------------------------------
+/api/waitlist              /.netlify/functions/waitlist               200!
+/api/products              /.netlify/functions/products               200!
+/api/create-order          /.netlify/functions/create-order           200!
+/api/create-payment-intent /.netlify/functions/create-payment-intent  200!
+/api/order/:id             /.netlify/functions/order/:id              200!
 
+# -----------------------------------------------------------------------------
+# 301s from the old WordPress URLs (indexed by Google since 2022+).
+# Sources: /wp-sitemap-posts-page-1.xml + product sitemap, checked 2026-09-09.
+# -----------------------------------------------------------------------------
+/shop/*                       /coffee                        301!
+/product/*                    /coffee                        301!
+/product-category/coffee/*    /coffee                        301!
+/product-category/merch/*     /merch                         301!
+/product-category/*           /coffee                        301!
+/cart/                        /cart                          301!
+/checkout/                    /checkout                      301!
+/my-account/*                 /                              301!
+/home/                        /                              301!
+/high-octane-qr-social-media/ /                              301!
+/privacy-policy/              /                              301!
+
+# Old WP media (images indexed by Google Images, social preview crawls).
+# Proxy to the admin subdomain so historical URLs keep serving assets.
+/wp-content/uploads/*  https://admin.highoctaneco.com/wp-content/uploads/:splat  200
+
+# -----------------------------------------------------------------------------
+# SPA fallback — must be last
+# -----------------------------------------------------------------------------
+/*                         /index.html                       200

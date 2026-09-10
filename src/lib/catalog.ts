@@ -64,7 +64,7 @@ export const coffees: CoffeeProduct[] = [
       "img": "/img/bags/gesha.webp",
       "process": "Washed",
       "altitude": "1,900 masl",
-      "roast": "Light",
+      "roast": "Medium",
       "notes": [
         "Orange Peel",
         "Cane Sugar",
@@ -118,9 +118,9 @@ export const coffees: CoffeeProduct[] = [
       "type": "Signature Blend",
       "color": "#1E4E2E",
       "img": "/img/bags/premium.webp",
-      "process": "Bourbon + Castillo",
+      "process": "Washed",
       "altitude": "1,700–1,750 masl",
-      "roast": "Medium-Dark",
+      "roast": "Medium",
       "notes": [
         "Brown Sugar",
         "Dark Chocolate",
@@ -137,7 +137,7 @@ export const coffees: CoffeeProduct[] = [
       "type": "Signature Blend",
       "color": "#1E4E2E",
       "img": "/img/bags/signature.webp",
-      "process": "Gesha + Honey Process",
+      "process": "Washed",
       "altitude": "1,800–1,900 masl",
       "roast": "Medium",
       "notes": [

@@ -38,7 +38,7 @@ type Row = { label: string; value: string; meter?: number }
 export default function SpecSheet({ product }: { product: CoffeeProduct }) {
   const rows: Row[] = [
     { label: 'Roast Level', value: product.roast, meter: ROAST_LEVEL[product.roast] },
-    { label: 'Origin', value: 'Colombia' },
+    { label: 'Origin', value: 'Quindío, Colombia' },
     { label: 'Process', value: product.process },
     { label: 'Altitude', value: product.altitude },
   ]

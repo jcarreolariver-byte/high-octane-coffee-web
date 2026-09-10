@@ -9,7 +9,6 @@ import { formatUSD, useCart } from '@/lib/cart'
 
 const HOME_LINKS = [
   ['Coffee', '/coffee'],
-  ['Food Menu', '/menu'],
   ['Merch', '/merch'],
   ['Origin', '/#origin'],
   ['Visit Us', '/#cafe'],

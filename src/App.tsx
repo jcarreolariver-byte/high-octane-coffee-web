@@ -12,7 +12,6 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderSuccess from './pages/OrderSuccess'
 import SubscriptionConfirmed from './pages/SubscriptionConfirmed'
-import Menu from './pages/Menu'
 import HeroPreview from './pages/HeroPreview'
 import HeroPreviewJourney from './pages/HeroPreviewJourney'
 import { CartProvider } from './lib/cart'
@@ -69,7 +68,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/coffee" element={<CoffeeShop />} />
-          <Route path="/menu" element={<Menu />} />
           <Route path="/coffee/:slug" element={<CoffeeProduct />} />
           <Route path="/merch" element={<MerchShop />} />
           <Route path="/merch/:slug" element={<MerchProduct />} />

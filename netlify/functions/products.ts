@@ -19,7 +19,7 @@ import type { Handler } from '@netlify/functions'
  * checkout traffic doesn't hammer WordPress.
  */
 
-const CACHE_SECONDS = 60
+const CACHE_SECONDS = 600
 let cache: { at: number; body: string } | null = null
 
 export const handler: Handler = async (event) => {
@@ -36,7 +36,11 @@ export const handler: Handler = async (event) => {
   if (cache && now - cache.at < CACHE_SECONDS * 1000) {
     return {
       statusCode: 200,
-      headers: { 'Content-Type': 'application/json', 'X-Cache': 'HIT' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Cache': 'HIT',
+        'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=3600',
+      },
       body: cache.body,
     }
   }
@@ -80,7 +84,11 @@ export const handler: Handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: { 'Content-Type': 'application/json', 'X-Cache': 'MISS' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Cache': 'MISS',
+        'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=3600',
+      },
       body,
     }
   } catch (err) {

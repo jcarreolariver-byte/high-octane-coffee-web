@@ -1,0 +1,25 @@
+# Long-cache all hashed build assets (Vite emits content-hashed filenames)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Long-cache images and fonts
+/img/*
+  Cache-Control: public, max-age=2592000, s-maxage=31536000, stale-while-revalidate=86400
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# WebP + PNG in root
+/*.webp
+  Cache-Control: public, max-age=2592000, immutable
+/*.png
+  Cache-Control: public, max-age=2592000, immutable
+
+# HTML (short cache — SPA fallback needs fresh routing)
+/*.html
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+
+# Sitemap + robots
+/sitemap.xml
+  Cache-Control: public, max-age=3600, s-maxage=86400
+/robots.txt
+  Cache-Control: public, max-age=86400

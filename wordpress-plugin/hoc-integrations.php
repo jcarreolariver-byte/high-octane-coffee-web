@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.5.3
+ * Version:     1.5.4
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -493,6 +493,34 @@ function hoc_wcpay_info(WP_REST_Request $request) {
         if ($gw) {
             $data['test_mode'] = 'yes' === $gw->get_option('test_mode');
         }
+
+        // WCPay tiene un modo interno que decide qué API key usa al crear
+        // intents. Es diferente del setting test_mode del gateway (que solo
+        // controla qué se muestra al cliente). Reportarlo todo.
+        if (class_exists('WC_Payments') && method_exists('WC_Payments', 'mode')) {
+            $mode = WC_Payments::mode();
+            if ($mode) {
+                $data['wcpay_mode'] = [
+                    'is_test' => method_exists($mode, 'is_test') ? $mode->is_test() : null,
+                    'is_dev'  => method_exists($mode, 'is_dev') ? $mode->is_dev() : null,
+                    'is_live' => method_exists($mode, 'is_live') ? $mode->is_live() : null,
+                    'is_test_mode_onboarding' => method_exists($mode, 'is_test_mode_onboarding') ? $mode->is_test_mode_onboarding() : null,
+                ];
+            }
+        }
+        // Constants + options que WCPay chequea
+        $data['constants'] = [
+            'WCPAY_DEV_MODE'      => defined('WCPAY_DEV_MODE') ? WCPAY_DEV_MODE : null,
+            'WP_DEBUG'            => defined('WP_DEBUG') ? WP_DEBUG : null,
+            'JETPACK_STAGING_MODE' => defined('JETPACK_STAGING_MODE') ? JETPACK_STAGING_MODE : null,
+        ];
+        $data['options'] = [
+            'wcpay_test_mode'       => get_option('wcpay_test_mode', null),
+            'wcpay_mode'            => get_option('wcpay_mode', null),
+            'wcpay_dev_mode_enabled' => get_option('wcpay_dev_mode_enabled', null),
+            'wcpay_onboarding_test_mode' => get_option('wcpay_onboarding_test_mode', null),
+            '_wcpay_feature_customer_multi_currency' => get_option('_wcpay_feature_customer_multi_currency', null),
+        ];
     } catch (Exception $e) {
         $data['error'] = $e->getMessage();
     }

@@ -382,7 +382,7 @@ function CheckoutInner() {
                 <PaymentElement options={{ layout: 'tabs' }} />
               </div>
               <p className="font-mono mt-2 text-[0.6rem] uppercase tracking-[0.14em] text-ink/45">
-                Secured by Stripe · Test mode · Try card 4242 4242 4242 4242
+                Secured by Stripe · Your card details are never stored on our servers
               </p>
             </Section>
           </div>

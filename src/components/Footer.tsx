@@ -49,9 +49,20 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 flex w-[90vw] max-w-6xl flex-col justify-between gap-3 border-t border-white/10 pt-6 text-[0.72rem] text-white-cool/45 md:flex-row">
+      <div className="mx-auto mt-12 flex w-[90vw] max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[0.72rem] text-white-cool/45 md:flex-row">
         <span className="font-mono">© {new Date().getFullYear()} High Octane Coffee · Monroe, NC · Since 2023</span>
         <span className="font-mono">Fuel your day ✦ Real Colombian Coffee</span>
+        <span className="font-mono">
+          Developed by{' '}
+          <a
+            href="https://73solutions.com"
+            target="_blank"
+            rel="noopener"
+            className="text-white-cool/70 hover:text-green-lit transition-colors"
+          >
+            73 Solutions
+          </a>
+        </span>
       </div>
     </footer>
   )

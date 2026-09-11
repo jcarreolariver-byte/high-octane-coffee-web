@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.5.4
+ * Version:     1.5.6
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -276,7 +276,152 @@ add_action('rest_api_init', function () {
         'callback'            => 'hoc_wcpay_dump',
         'permission_callback' => '__return_true',
     ]);
+    register_rest_route('hoc/v1', '/wcpay-fix-mode', [
+        'methods'             => 'POST',
+        'callback'            => 'hoc_wcpay_fix_mode',
+        'permission_callback' => '__return_true',
+    ]);
+    register_rest_route('hoc/v1', '/intent/(?P<id>[a-zA-Z0-9_]+)', [
+        'methods'             => 'GET',
+        'callback'            => 'hoc_get_intent_status',
+        'permission_callback' => '__return_true',
+    ]);
+    register_rest_route('hoc/v1', '/webhook-info', [
+        'methods'             => 'GET',
+        'callback'            => 'hoc_webhook_info',
+        'permission_callback' => '__return_true',
+    ]);
+    register_rest_route('hoc/v1', '/reconcile-order/(?P<id>\d+)', [
+        'methods'             => 'POST',
+        'callback'            => 'hoc_reconcile_order',
+        'permission_callback' => '__return_true',
+    ]);
 });
+
+/** v1.5.6 — Get the real intent status directly from Stripe/WCPay */
+function hoc_get_intent_status(WP_REST_Request $request) {
+    if (!hoc_verify_secret($request)) return new WP_REST_Response(['error' => 'forbidden'], 403);
+    if (!class_exists('WC_Payments')) return new WP_REST_Response(['error' => 'wcpay_missing'], 500);
+    $id = sanitize_text_field($request['id']);
+    try {
+        $api = WC_Payments::get_payments_api_client();
+        if (!$api || !method_exists($api, 'get_intent')) {
+            return new WP_REST_Response(['error' => 'get_intent_unavailable'], 500);
+        }
+        $intent = $api->get_intent($id);
+        $out = ['ok' => true, 'intent_id' => $id];
+        if (is_object($intent)) {
+            $out['class'] = get_class($intent);
+            foreach (['get_status','get_amount','get_currency','get_charge_id','get_customer_id','get_payment_method_id','get_created','get_metadata'] as $m) {
+                if (method_exists($intent, $m)) {
+                    try { $out[str_replace('get_','',$m)] = $intent->$m(); } catch (\Throwable $e) {}
+                }
+            }
+        }
+        return new WP_REST_Response($out, 200);
+    } catch (\Throwable $e) {
+        return new WP_REST_Response(['error' => 'api_err', 'message' => $e->getMessage()], 500);
+    }
+}
+
+/** v1.5.6 — Reports on webhook config: what URL Stripe should push to */
+function hoc_webhook_info(WP_REST_Request $request) {
+    if (!hoc_verify_secret($request)) return new WP_REST_Response(['error' => 'forbidden'], 403);
+    $out = [
+        'site_url'  => site_url(),
+        'home_url'  => home_url(),
+        'rest_url'  => get_rest_url(),
+        // WCPay's expected webhook URL — Stripe posts here
+        'expected_wcpay_webhook_url' => get_rest_url(null, 'wc/v3/payments/webhook'),
+        'alt_webhook_url'            => get_rest_url(null, 'wc/webhook'),
+    ];
+    // Any WCPay webhook meta stored in options
+    foreach (['wcpay_webhook_endpoint', 'wcpay_webhook_secret', 'wcpay_last_webhook_at'] as $k) {
+        $v = get_option($k, null);
+        if ($v !== null) $out[$k] = $v;
+    }
+    return new WP_REST_Response($out, 200);
+}
+
+/** v1.5.6 — Manually reconcile a pending order by checking intent status.
+ * If the intent succeeded on Stripe side, mark the order as processing. */
+function hoc_reconcile_order(WP_REST_Request $request) {
+    if (!hoc_verify_secret($request)) return new WP_REST_Response(['error' => 'forbidden'], 403);
+    $order_id = intval($request['id']);
+    $order = wc_get_order($order_id);
+    if (!$order) return new WP_REST_Response(['error' => 'no_order'], 404);
+    $intent_id = $order->get_meta('_intent_id');
+    if (!$intent_id) return new WP_REST_Response(['error' => 'no_intent_id_on_order'], 400);
+    try {
+        $api = WC_Payments::get_payments_api_client();
+        $intent = $api->get_intent($intent_id);
+        $status = method_exists($intent, 'get_status') ? $intent->get_status() : null;
+        $charge_id = method_exists($intent, 'get_charge_id') ? $intent->get_charge_id() : null;
+        $out = ['intent_id' => $intent_id, 'status' => $status, 'charge_id' => $charge_id, 'before' => $order->get_status()];
+        if ($status === 'succeeded') {
+            $order->payment_complete($intent_id);
+            $order->update_meta_data('_transaction_id', $intent_id);
+            if ($charge_id) $order->update_meta_data('_charge_id', $charge_id);
+            $order->save();
+            $out['after'] = $order->get_status();
+            $out['reconciled'] = true;
+        } else {
+            $out['reconciled'] = false;
+        }
+        return new WP_REST_Response($out, 200);
+    } catch (\Throwable $e) {
+        return new WP_REST_Response(['error' => 'api_err', 'message' => $e->getMessage()], 500);
+    }
+}
+
+/**
+ * Fix WCPay stuck in onboarding-test mode (v1.5.5).
+ * Cambia wcpay_onboarding_test_mode y otras opciones relacionadas para que
+ * WCPay use las live keys al crear PaymentIntents. Solo llamable con
+ * X-HOC-Secret válido.
+ */
+function hoc_wcpay_fix_mode(WP_REST_Request $request) {
+    if (!hoc_verify_secret($request)) return new WP_REST_Response(['error' => 'forbidden'], 403);
+
+    $before = [
+        'wcpay_onboarding_test_mode' => get_option('wcpay_onboarding_test_mode', null),
+        'wcpay_test_mode'            => get_option('wcpay_test_mode', null),
+        'wcpay_mode'                 => get_option('wcpay_mode', null),
+    ];
+
+    // Force live mode across all sandbox/test flags
+    update_option('wcpay_onboarding_test_mode', 'no');
+    delete_option('wcpay_test_mode');
+    delete_option('wcpay_mode');
+    delete_option('wcpay_dev_mode_enabled');
+
+    // Clear WCPay's account cache so it re-reads the live keys
+    if (class_exists('WC_Payments') && method_exists('WC_Payments', 'get_database_cache')) {
+        try {
+            WC_Payments::get_database_cache()->delete('account');
+        } catch (\Throwable $e) {}
+    }
+
+    $after = [
+        'wcpay_onboarding_test_mode' => get_option('wcpay_onboarding_test_mode', null),
+        'wcpay_test_mode'            => get_option('wcpay_test_mode', null),
+        'wcpay_mode'                 => get_option('wcpay_mode', null),
+    ];
+
+    $mode_after = null;
+    if (class_exists('WC_Payments') && method_exists('WC_Payments', 'mode')) {
+        $m = WC_Payments::mode();
+        if ($m) {
+            $mode_after = [
+                'is_test' => $m->is_test(),
+                'is_live' => $m->is_live(),
+                'is_test_mode_onboarding' => method_exists($m, 'is_test_mode_onboarding') ? $m->is_test_mode_onboarding() : null,
+            ];
+        }
+    }
+
+    return new WP_REST_Response(['ok' => true, 'before' => $before, 'after' => $after, 'mode_after' => $mode_after], 200);
+}
 
 function hoc_verify_secret(WP_REST_Request $request) {
     $sent = $request->get_header('x_hoc_secret');

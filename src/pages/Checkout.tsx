@@ -287,6 +287,11 @@ function CheckoutInner() {
 
     // No hubo 3DS — navegamos manualmente al success page.
     if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
+      // Belt-and-suspenders: forzar reconciliación de la orden en WP en vez
+      // de depender solo del webhook async de Stripe. Fire-and-forget para
+      // no bloquear el navigate; el server-side es idempotente.
+      fetch(`/api/reconcile-order/${orderData.order_id}`, { method: 'POST' })
+        .catch(() => { /* webhook seguirá siendo el fallback */ })
       navigate(`/order/success/${orderData.order_id}?key=${encodeURIComponent(orderData.order_key)}`)
       return
     }

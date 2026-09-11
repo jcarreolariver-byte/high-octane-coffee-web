@@ -6,6 +6,7 @@
 /api/create-order          /.netlify/functions/create-order           200!
 /api/create-payment-intent /.netlify/functions/create-payment-intent  200!
 /api/order/:id             /.netlify/functions/order/:id              200!
+/api/reconcile-order/:id   /.netlify/functions/reconcile-order/:id    200!
 
 # -----------------------------------------------------------------------------
 # 301s from the old WordPress URLs (indexed by Google since 2022+).

@@ -5,7 +5,7 @@
 
 export const COFFEE_STORIES = {
   bourbon:
-    'The Bourbon varietal is one of the oldest and most storied in Colombian coffee. Grown in Salento at 1,750 meters, it develops slowly under the mountain shade — building the sugars that give it that unmistakable clean sweetness.',
+    'The Bourbon varietal is one of the oldest and most storied in Colombian coffee. Grown in Quindío, it develops slowly under the mountain shade — building the sugars that give it that unmistakable clean sweetness.',
   gesha:
     'Legendary among specialty coffee — Gesha (originally from Ethiopia) thrives in Colombia’s highest altitudes. Small yields and meticulous processing make it our most special release.',
   honey:

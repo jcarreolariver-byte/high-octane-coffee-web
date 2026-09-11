@@ -53,7 +53,7 @@ export const coffees: CoffeeProduct[] = [
       ],
       "short": "Bright and elegant, with a clean, refined character.",
       "long": "Sourced from the high-altitude regions of Colombia, our Bourbon beans are carefully selected for their exceptional cup quality, bright clarity, and smooth balanced finish.",
-      "story": "The Bourbon varietal is one of the oldest and most storied in Colombian coffee. Grown in Salento at 1,750 meters, it develops slowly under the mountain shade — building the sugars that give it that unmistakable clean sweetness.",
+      "story": "The Bourbon varietal is one of the oldest and most storied in Colombian coffee. Grown in Quindío, it develops slowly under the mountain shade — building the sugars that give it that unmistakable clean sweetness.",
       "price": 29.95
     },
     {

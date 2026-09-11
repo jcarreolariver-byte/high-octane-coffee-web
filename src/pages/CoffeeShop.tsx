@@ -14,7 +14,7 @@ export default function CoffeeShop() {
             Take Home the Fuel
           </h1>
           <p className="font-script mt-1 text-[clamp(1.1rem,2.5vw,1.6rem)] text-ink/70">
-            Six signature coffees, roasted fresh in Monroe
+            Six signature coffees, straight from Quindío
           </p>
           <StarRule className="mt-5 w-full max-w-xs" />
         </Reveal>

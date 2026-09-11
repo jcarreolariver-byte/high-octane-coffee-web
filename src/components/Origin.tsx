@@ -54,9 +54,9 @@ export default function Origin() {
           {/* Body paragraphs — narrative */}
           <Reveal delay={0.12}>
             <p className="mt-4 max-w-lg text-ink/65">
-              That belief led us to partner directly with a family-owned farm in the mountains of Salento, Quindío,
-              where our coffee journey begins. Our beans are carefully picked, roasted, and brought to High Octane
-              every week, allowing you to experience Colombian coffee at its freshest.
+              That belief led us to partner directly with a family-owned farm in the mountains of Quindío, Colombia,
+              where our coffee journey begins. Our beans are carefully picked and brought to High Octane,
+              allowing you to experience Colombian coffee straight from the source.
             </p>
           </Reveal>
           <Reveal delay={0.16}>

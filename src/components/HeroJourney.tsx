@@ -14,23 +14,23 @@ const stages: Stage[] = [
   {
     n: 'STAGE ONE',
     name: 'Harvest',
-    place: 'Salento, Colombia',
+    place: 'Quindío, Colombia',
     img: '/img/journey/1-harvest.webp',
     caption: 'Every cherry, hand-picked at peak ripeness.',
   },
   {
     n: 'STAGE TWO',
     name: 'Sun-Dried',
-    place: 'Salento, Colombia',
+    place: 'Quindío, Colombia',
     img: '/img/journey/2-dry.webp',
     caption: 'Green beans dried on raised patios under mountain sun.',
   },
   {
     n: 'STAGE THREE',
-    name: 'Roast',
+    name: 'Cup',
     place: 'Monroe, N.C.',
     img: '/img/journey/3-roast.webp',
-    caption: 'Small-batch roasted the week you order.',
+    caption: 'Brewed with care, cup by cup.',
   },
   {
     n: 'STAGE FOUR',
@@ -220,8 +220,8 @@ export default function HeroJourney() {
 
           {/* Body copy */}
           <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-ink/70 md:mx-0">
-            Every bag of High Octane Coffee begins on a mountainside in Salento. Follow the journey — harvested by hand,
-            dried by the sun, roasted with intention, brewed with care.
+            Every bag of High Octane Coffee begins on a mountainside in Quindío. Follow the journey — harvested by hand,
+            dried by the sun, brewed with care.
           </p>
 
           {/* CTA */}

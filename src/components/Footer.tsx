@@ -8,8 +8,7 @@ export default function Footer() {
         <div>
           <img src="/img/logo.webp" alt="High Octane Coffee" className="h-24 w-auto" />
           <p className="mt-4 max-w-xs text-sm text-white-cool/55">
-            Real Colombian Coffee Grown by Real Colombians. Imported weekly and roasted fresh in downtown
-            Monroe, NC.
+            Real Colombian Coffee Grown by Real Colombians. Café, coffee & community in Monroe, NC.
           </p>
           <div className="mt-6 flex gap-3">
             {[

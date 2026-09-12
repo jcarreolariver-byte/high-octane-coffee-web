@@ -1,4 +1,30 @@
 # -----------------------------------------------------------------------------
+# Bot / vuln-scanner traps — return minimal 404 instead of full SPA HTML.
+# Bots probe these paths thousands of times a day; without this rule they
+# hit /* → /index.html 200 and burn bandwidth on the whole React bundle.
+# -----------------------------------------------------------------------------
+/xmlrpc.php                   /404.html                      404
+/wp-login.php                 /404.html                      404
+/wp-admin/*                   /404.html                      404
+/wp-content/themes/*          /404.html                      404
+/wp-content/plugins/*         /404.html                      404
+/wp-json/wp/*                 /404.html                      404
+/wp-includes/*                /404.html                      404
+/*.php                        /404.html                      404
+/*.env                        /404.html                      404
+/.env                         /404.html                      404
+/.git/*                       /404.html                      404
+/.aws/*                       /404.html                      404
+/graphql                      /404.html                      404
+/api/graphql                  /404.html                      404
+/v1/graphql                   /404.html                      404
+/api/w/*                      /404.html                      404
+/@fs/*                        /404.html                      404
+/_nuxt/*                      /404.html                      404
+/product-tag/*                /404.html                      404
+/product-category/*.php       /404.html                      404
+
+# -----------------------------------------------------------------------------
 # API proxies to Netlify Functions
 # -----------------------------------------------------------------------------
 /api/waitlist              /.netlify/functions/waitlist               200!

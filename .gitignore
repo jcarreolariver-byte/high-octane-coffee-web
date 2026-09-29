@@ -30,3 +30,4 @@ highoctane-packaging-deploy.zip
 .env
 .env.*
 !.env.example
+.claude/

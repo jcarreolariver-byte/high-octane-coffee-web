@@ -12,8 +12,8 @@
   --color-green-ghost: #12331d;
   --color-chrome: #C9C2B2;
   --color-chrome-dim: #8E8577;
-  --color-white-cool: #F4EFE2;   /* cream — light bg & light text on dark */
-  --color-white-2: #EAE3D2;
+  --color-white-cool: #FFFFFF;   /* pure white — cliente pidió eliminar tono crema */
+  --color-white-2: #F5F5F5;      /* very light gray para diferenciar cards del bg blanco puro */
   --color-blackbrand: #0F0D0B;
 
   /* per-coffee accent colors (from the bag art) */
@@ -23,7 +23,7 @@
   --color-castillo: #2C6FB0;
   --color-fuel: #C0392B;
   --color-turbo: #43423F;
-  --color-cream-2: #EDE6D5;
+  --color-cream-2: #F5F5F5;      /* legacy alias — también a blanco/gris muy claro */
 
   --font-display: "Alfa Slab One", Georgia, serif; /* chunky slab */
   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
@@ -45,19 +45,20 @@ body {
 img { display: block; max-width: 100%; }
 ::selection { background: var(--color-green); color: var(--color-white-cool); }
 
-/* aged printed-paper tooth (kraft) over the whole page */
+/* aged printed-paper tooth (kraft) over the whole page — atenuado
+   para no ensuciar el nuevo fondo blanco. */
 body::before {
   content: '';
   position: fixed; inset: 0; z-index: 9999; pointer-events: none;
-  opacity: 0.6; mix-blend-mode: multiply;
+  opacity: 0.18; mix-blend-mode: multiply;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='0.07'/%3E%3C/svg%3E");
 }
-/* faint light-green ink speckle — offset-print feel */
+/* faint light-green ink speckle — offset-print feel, muy sutil */
 html::before {
   content: '';
   position: fixed; inset: 0; z-index: 9998; pointer-events: none;
-  background-color: #4E8A5A; opacity: 0.06; mix-blend-mode: multiply;
+  background-color: #4E8A5A; opacity: 0.025; mix-blend-mode: multiply;
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23s)'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23s)'/%3E%3C/svg%3E");
   -webkit-mask-size: 220px 220px; mask-size: 220px 220px;

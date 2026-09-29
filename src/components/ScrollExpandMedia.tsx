@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 
 interface ScrollExpandMediaProps {
   mediaType?: 'image' | 'video'
@@ -36,7 +36,6 @@ const ScrollExpandMedia = ({
   children,
 }: ScrollExpandMediaProps) => {
   const sectionRef = useRef<HTMLElement | null>(null)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -46,45 +45,21 @@ const ScrollExpandMedia = ({
     return () => window.removeEventListener('resize', check)
   }, [])
 
-  /* En mobile, decodificar video + scroll + transform scale compite por
-     CPU/GPU y se siente atorado. Pausamos el video durante scroll activo
-     y lo reanudamos 180 ms después del último scroll — el usuario ve
-     el video creciendo suavemente y arrancando cuando suelta. */
-  useEffect(() => {
-    if (!isMobile) return
-    let raf = 0
-    let resumeTimer: ReturnType<typeof setTimeout> | null = null
-    const onScroll = () => {
-      const v = videoRef.current
-      if (!v) return
-      if (!v.paused) {
-        // Use rAF para tocar el DOM fuera del scroll handler
-        cancelAnimationFrame(raf)
-        raf = requestAnimationFrame(() => { v.pause() })
-      }
-      if (resumeTimer) clearTimeout(resumeTimer)
-      resumeTimer = setTimeout(() => {
-        const el = videoRef.current
-        if (el && el.paused) el.play().catch(() => {})
-      }, 180)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(raf)
-      if (resumeTimer) clearTimeout(resumeTimer)
-    }
-  }, [isMobile])
-
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
   })
 
   // media grows from a small poster-card to a near-fullscreen frame.
-  // Scale interpolates cleanly (unitless) — mixing 'px' and 'vw' in useTransform
+  // Scale interpolates cleanly (unitless) — mixing 'px' and 'vw' en useTransform
   // silently breaks the animation on some browsers.
-  const mediaScale = useTransform(scrollYProgress, [0, 0.9], isMobile ? [0.68, 1] : [0.36, 1])
+  const mediaScaleRaw = useTransform(scrollYProgress, [0, 0.9], isMobile ? [0.68, 1] : [0.36, 1])
+  /* Suavizado con muelle: el scale no copia el scroll pixel-por-pixel
+     sino que persigue el valor objetivo con física de spring. Aunque
+     el scroll tenga micro-hipos (típico en móvil), el crecimiento se
+     ve fluido porque framer-motion actualiza el transform en rAF con
+     interpolación continua. Damping alto para que no rebote. */
+  const mediaScale = useSpring(mediaScaleRaw, { damping: 30, stiffness: 220, mass: 0.6 })
   const mediaOverlay = useTransform(scrollYProgress, [0, 0.9], [0.4, 0.1])
 
   // subtle parallax on the title (positive & negative to alternate lines)
@@ -136,7 +111,6 @@ const ScrollExpandMedia = ({
                que gane el match — no ambas. Chrome/Safari/Firefox soportan
                `media` en <source> de <video> desde 2016. */
             <video
-              ref={videoRef}
               key={mediaSrcMobile ? `${mediaSrc}|${mediaSrcMobile}` : mediaSrc}
               poster={posterSrc}
               autoPlay

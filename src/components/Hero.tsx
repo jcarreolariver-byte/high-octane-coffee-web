@@ -5,9 +5,10 @@ export default function Hero() {
     <div id="top">
       <ScrollExpandMedia
         mediaType="video"
-        mediaSrc="/video/monroe.mp4"
-        posterSrc="/img/hero-mountains.webp"
-        bgImageSrc="/img/hero-mountains.webp"
+        mediaSrc="/video/facade-h.mp4"
+        mediaSrcMobile="/video/facade-v.mp4"
+        posterSrc="/video/facade-poster.webp"
+        bgImageSrc="/video/facade-poster.webp"
         title="HIGH OCTANE COFFEE"
         titleAccent="& EATERY"
         subtitle={

@@ -4,6 +4,10 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 interface ScrollExpandMediaProps {
   mediaType?: 'image' | 'video'
   mediaSrc: string
+  /** Optional portrait-oriented video for mobile. Cuando se define, en
+   *  pantallas <768px el <video> usa este archivo (más ligero + orientación
+   *  correcta) en lugar de `mediaSrc`. */
+  mediaSrcMobile?: string
   posterSrc?: string
   bgImageSrc: string
   title?: string | string[]
@@ -22,6 +26,7 @@ interface ScrollExpandMediaProps {
 const ScrollExpandMedia = ({
   mediaType = 'image',
   mediaSrc,
+  mediaSrcMobile,
   posterSrc,
   bgImageSrc,
   title,
@@ -84,8 +89,12 @@ const ScrollExpandMedia = ({
           style={{ width: '92vw', height: '80vh', scale: mediaScale, transformOrigin: 'center center' }}
         >
           {mediaType === 'video' ? (
+            /* Responsive video: si hay mediaSrcMobile, el navegador escoge
+               entre las dos <source> según media query. Solo descarga la
+               que gane el match — no ambas. Chrome/Safari/Firefox soportan
+               `media` en <source> de <video> desde 2016. */
             <video
-              src={mediaSrc}
+              key={mediaSrcMobile ? `${mediaSrc}|${mediaSrcMobile}` : mediaSrc}
               poster={posterSrc}
               autoPlay
               muted
@@ -95,7 +104,12 @@ const ScrollExpandMedia = ({
               controls={false}
               disablePictureInPicture
               className="pointer-events-none h-full w-full object-cover"
-            />
+            >
+              {mediaSrcMobile && (
+                <source src={mediaSrcMobile} type="video/mp4" media="(max-width: 767px)" />
+              )}
+              <source src={mediaSrc} type="video/mp4" />
+            </video>
           ) : (
             <img src={mediaSrc} alt={words.join(' ') || 'Media'} className="h-full w-full object-cover" />
           )}

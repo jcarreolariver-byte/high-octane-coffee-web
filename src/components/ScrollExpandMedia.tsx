@@ -36,6 +36,7 @@ const ScrollExpandMedia = ({
   children,
 }: ScrollExpandMediaProps) => {
   const sectionRef = useRef<HTMLElement | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -44,6 +45,36 @@ const ScrollExpandMedia = ({
     window.addEventListener('resize', check)
     return () => window.removeEventListener('resize', check)
   }, [])
+
+  /* En mobile, decodificar video + scroll + transform scale compite por
+     CPU/GPU y se siente atorado. Pausamos el video durante scroll activo
+     y lo reanudamos 180 ms después del último scroll — el usuario ve
+     el video creciendo suavemente y arrancando cuando suelta. */
+  useEffect(() => {
+    if (!isMobile) return
+    let raf = 0
+    let resumeTimer: ReturnType<typeof setTimeout> | null = null
+    const onScroll = () => {
+      const v = videoRef.current
+      if (!v) return
+      if (!v.paused) {
+        // Use rAF para tocar el DOM fuera del scroll handler
+        cancelAnimationFrame(raf)
+        raf = requestAnimationFrame(() => { v.pause() })
+      }
+      if (resumeTimer) clearTimeout(resumeTimer)
+      resumeTimer = setTimeout(() => {
+        const el = videoRef.current
+        if (el && el.paused) el.play().catch(() => {})
+      }, 180)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+      if (resumeTimer) clearTimeout(resumeTimer)
+    }
+  }, [isMobile])
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -105,6 +136,7 @@ const ScrollExpandMedia = ({
                que gane el match — no ambas. Chrome/Safari/Firefox soportan
                `media` en <source> de <video> desde 2016. */
             <video
+              ref={videoRef}
               key={mediaSrcMobile ? `${mediaSrc}|${mediaSrcMobile}` : mediaSrc}
               poster={posterSrc}
               autoPlay

@@ -42,6 +42,10 @@ export default function Nav() {
       <nav
         className={cn(
           'fixed inset-x-0 top-0 z-[100] flex h-[88px] items-center justify-between px-[5vw] transition-all duration-500',
+          // overflow-visible permite que el logo (medallón circular) se
+          // desborde hacia abajo sin agrandar la barra oscura — el efecto
+          // "broche" que usan marcas premium, mantiene el nav compacto.
+          'overflow-visible',
           solid ? 'bg-ink/92 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl' : 'bg-transparent',
         )}
       >
@@ -51,7 +55,10 @@ export default function Nav() {
             src="/img/logo.webp"
             alt="High Octane Coffee"
             className={cn(
-              'h-16 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-200 group-hover:scale-105 md:h-20',
+              // Logo agrandado: 96px móvil / 128px desktop. Como el nav
+              // sigue a 88px, el logo se derrama ~4px arriba y 8-40px
+              // abajo del strip, quedando como un medallón montado.
+              'h-24 w-auto drop-shadow-[0_4px_12px_rgba(0,0,0,0.65)] transition-[opacity,transform] duration-200 group-hover:scale-105 md:h-32',
               logoReady ? 'opacity-100' : 'opacity-0',
             )}
           />

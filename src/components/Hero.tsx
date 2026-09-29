@@ -4,9 +4,11 @@ export default function Hero() {
   return (
     <div id="top">
       <ScrollExpandMedia
-        mediaType="video"
-        mediaSrc="/video/facade-h.mp4"
-        mediaSrcMobile="/video/facade-v.mp4"
+        mediaType="frames"
+        framesPath="/img/hero-frames-h"
+        framesPathMobile="/img/hero-frames-v"
+        framesCount={43}
+        framesCountMobile={40}
         posterSrc="/video/facade-poster.webp"
         bgImageSrc="/img/hero-mountains.webp"
         title="HIGH OCTANE COFFEE"

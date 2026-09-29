@@ -1,13 +1,23 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
+import FrameSequence from './FrameSequence'
 
 interface ScrollExpandMediaProps {
-  mediaType?: 'image' | 'video'
-  mediaSrc: string
+  mediaType?: 'image' | 'video' | 'frames'
+  /** Requerido salvo mediaType='frames'. */
+  mediaSrc?: string
   /** Optional portrait-oriented video for mobile. Cuando se define, en
    *  pantallas <768px el <video> usa este archivo (más ligero + orientación
    *  correcta) en lugar de `mediaSrc`. */
   mediaSrcMobile?: string
+  /** Solo mediaType='frames': directorio con f001.webp, f002.webp, ... */
+  framesPath?: string
+  /** Solo mediaType='frames' (mobile): directorio para <768px */
+  framesPathMobile?: string
+  /** Solo mediaType='frames': cantidad de frames en cada directorio. */
+  framesCount?: number
+  /** Solo mediaType='frames': cantidad en la versión mobile (default = framesCount) */
+  framesCountMobile?: number
   posterSrc?: string
   bgImageSrc: string
   title?: string | string[]
@@ -27,6 +37,10 @@ const ScrollExpandMedia = ({
   mediaType = 'image',
   mediaSrc,
   mediaSrcMobile,
+  framesPath,
+  framesPathMobile,
+  framesCount = 40,
+  framesCountMobile,
   posterSrc,
   bgImageSrc,
   title,
@@ -116,11 +130,20 @@ const ScrollExpandMedia = ({
             isolation: 'isolate',
           }}
         >
-          {mediaType === 'video' ? (
+          {mediaType === 'frames' && framesPath ? (
+            /* Apple-style scroll-driven frame sequence.
+               framer motion pasa scrollYProgress al canvas y éste dibuja
+               el frame correspondiente. Cero decode de video en scroll. */
+            <FrameSequence
+              path={isMobile && framesPathMobile ? framesPathMobile : framesPath}
+              count={isMobile && framesCountMobile ? framesCountMobile : framesCount}
+              progress={scrollYProgress}
+              poster={posterSrc}
+              className="h-full w-full"
+            />
+          ) : mediaType === 'video' && mediaSrc ? (
             /* Responsive video: si hay mediaSrcMobile, el navegador escoge
-               entre las dos <source> según media query. Solo descarga la
-               que gane el match — no ambas. Chrome/Safari/Firefox soportan
-               `media` en <source> de <video> desde 2016. */
+               entre las dos <source> según media query. */
             <video
               key={mediaSrcMobile ? `${mediaSrc}|${mediaSrcMobile}` : mediaSrc}
               poster={posterSrc}
@@ -139,9 +162,9 @@ const ScrollExpandMedia = ({
               )}
               <source src={mediaSrc} type="video/mp4" />
             </video>
-          ) : (
+          ) : mediaSrc ? (
             <img src={mediaSrc} alt={words.join(' ') || 'Media'} className="h-full w-full object-cover" />
-          )}
+          ) : null}
           <motion.div className="absolute inset-0 bg-ink" style={{ opacity: mediaOverlay }} />
           <div className="pointer-events-none absolute inset-3 rounded-[14px] border border-white/10" />
         </motion.div>

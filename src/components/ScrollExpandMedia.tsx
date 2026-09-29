@@ -83,10 +83,21 @@ const ScrollExpandMedia = ({
           <div className="absolute inset-0 bg-gradient-to-b from-ink/20 via-transparent to-ink/70" />
         </motion.div>
 
-        {/* expanding media — fixed final size, scaled down via transform */}
+        {/* expanding media — fixed final size, scaled down via transform.
+            will-change + translateZ hints force GPU compositing y un layer
+            propio para el video, evitando reflows del layout en cada frame
+            del scroll (bug de scroll tropezado). */}
         <motion.div
           className="relative z-0 overflow-hidden rounded-[20px] ring-1 ring-white/10 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.6)]"
-          style={{ width: '92vw', height: '80vh', scale: mediaScale, transformOrigin: 'center center' }}
+          style={{
+            width: '92vw',
+            height: '80vh',
+            scale: mediaScale,
+            transformOrigin: 'center center',
+            willChange: 'transform',
+            translateZ: 0,
+            backfaceVisibility: 'hidden',
+          }}
         >
           {mediaType === 'video' ? (
             /* Responsive video: si hay mediaSrcMobile, el navegador escoge
@@ -100,10 +111,11 @@ const ScrollExpandMedia = ({
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               controls={false}
               disablePictureInPicture
               className="pointer-events-none h-full w-full object-cover"
+              style={{ transform: 'translateZ(0)', willChange: 'transform' }}
             >
               {mediaSrcMobile && (
                 <source src={mediaSrcMobile} type="video/mp4" media="(max-width: 767px)" />

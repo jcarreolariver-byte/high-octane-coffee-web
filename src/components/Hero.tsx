@@ -8,7 +8,7 @@ export default function Hero() {
         mediaSrc="/video/facade-h.mp4"
         mediaSrcMobile="/video/facade-v.mp4"
         posterSrc="/video/facade-poster.webp"
-        bgImageSrc="/video/facade-poster.webp"
+        bgImageSrc="/img/hero-mountains.webp"
         title="HIGH OCTANE COFFEE"
         titleAccent="& EATERY"
         subtitle={

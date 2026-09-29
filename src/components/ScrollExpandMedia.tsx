@@ -54,20 +54,24 @@ const ScrollExpandMedia = ({
   // Scale interpolates cleanly (unitless) — mixing 'px' and 'vw' en useTransform
   // silently breaks the animation on some browsers.
   const mediaScaleRaw = useTransform(scrollYProgress, [0, 0.9], isMobile ? [0.68, 1] : [0.36, 1])
-  /* Suavizado con muelle: el scale no copia el scroll pixel-por-pixel
-     sino que persigue el valor objetivo con física de spring. Aunque
-     el scroll tenga micro-hipos (típico en móvil), el crecimiento se
-     ve fluido porque framer-motion actualiza el transform en rAF con
-     interpolación continua. Damping alto para que no rebote. */
-  const mediaScale = useSpring(mediaScaleRaw, { damping: 30, stiffness: 220, mass: 0.6 })
+  /* Spring suaviza microhipos del scroll. Parámetros calibrados por
+     dispositivo:
+     - Mobile: tighter (damping alto + stiffness alto) para que siga
+       el gesto sin sentirse "atrasado" pero absorbiendo microhipos.
+     - Desktop: más relajado, se ve un tiny follow suave. */
+  const mediaScale = useSpring(mediaScaleRaw, isMobile
+    ? { damping: 50, stiffness: 500, mass: 0.35 }
+    : { damping: 30, stiffness: 220, mass: 0.6 })
   const mediaOverlay = useTransform(scrollYProgress, [0, 0.9], [0.4, 0.1])
 
   // subtle parallax on the title (positive & negative to alternate lines)
   const textShift = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? 22 : 20])
   const textShiftNeg = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? -22 : -20])
 
-  // background photo fades as the media grows to take over
-  const bgOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0])
+  // background photo fades as the media grows to take over.
+  // En mobile lo mantenemos a full opacity — una animación menos compitiendo
+  // por compositor, y las montañas se ven detrás del video creciendo.
+  const bgOpacity = useTransform(scrollYProgress, [0, 0.9], isMobile ? [1, 1] : [1, 0])
 
   // scroll cue disappears quickly
   const cueOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0])
@@ -81,7 +85,10 @@ const ScrollExpandMedia = ({
       className="relative h-[200vh] w-full"
       style={{ contain: 'paint' }}
     >
-      <div className="sticky top-0 flex h-[100dvh] w-full items-center justify-center overflow-hidden">
+      <div
+        className="sticky top-0 flex h-[100dvh] w-full items-center justify-center overflow-hidden"
+        style={{ contain: 'layout paint style', isolation: 'isolate' }}
+      >
         {/* fullscreen background (fades out) */}
         <motion.div className="absolute inset-0 z-0" style={{ opacity: bgOpacity }}>
           <img src={bgImageSrc} alt="" className="h-full w-full object-cover object-center" />
@@ -103,6 +110,10 @@ const ScrollExpandMedia = ({
             willChange: 'transform',
             translateZ: 0,
             backfaceVisibility: 'hidden',
+            // aísla al video en su propio contexto de rendering para
+            // que scroll + otros efectos no compitan por el mismo layer
+            contain: 'layout paint style',
+            isolation: 'isolate',
           }}
         >
           {mediaType === 'video' ? (

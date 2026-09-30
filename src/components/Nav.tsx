@@ -147,7 +147,7 @@ export default function Nav() {
                   </span>
                 )}
               </div>
-              <span className="font-mono hidden whitespace-nowrap text-[0.72rem] font-semibold uppercase tracking-[0.16em] [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:inline">
+              <span className="font-mono whitespace-nowrap text-[0.6rem] font-semibold uppercase tracking-[0.14em] [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[0.72rem] md:tracking-[0.16em]">
                 Your Cart
               </span>
             </Link>

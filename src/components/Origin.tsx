@@ -73,7 +73,7 @@ export default function Origin() {
             </p>
           </Reveal>
           <Reveal delay={0.24}>
-            <p className="mt-3 max-w-lg text-sm italic text-ink/55">
+            <p className="mt-3 max-w-lg text-base italic text-ink/55">
               Every bag carries a story that starts thousands of feet above sea level and ends in your cup.
             </p>
           </Reveal>

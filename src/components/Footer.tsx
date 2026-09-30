@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="mx-auto grid w-[90vw] max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <img src="/img/logo.webp" alt="High Octane Coffee" className="h-24 w-auto" />
-          <p className="mt-4 max-w-xs text-sm text-white-cool/55">
+          <p className="mt-4 max-w-xs text-base text-white-cool/70">
             Real Colombian Coffee Grown by Real Colombians. Café, coffee & community in Monroe, NC.
           </p>
           <div className="mt-6 flex gap-3">

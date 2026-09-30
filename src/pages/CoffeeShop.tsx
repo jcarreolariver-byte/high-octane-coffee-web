@@ -37,7 +37,7 @@ export default function CoffeeShop() {
                   />
                 </div>
                 <div
-                  className="font-mono mt-4 text-[0.58rem] font-semibold uppercase tracking-[0.18em]"
+                  className="font-mono mt-4 text-[0.66rem] font-semibold uppercase tracking-[0.18em]"
                   style={{ color: c.color }}
                 >
                   {c.type}
@@ -45,7 +45,7 @@ export default function CoffeeShop() {
                 <h3 className="font-display ink-rough mt-1 text-xl uppercase leading-none" style={{ color: c.color }}>
                   {c.name}
                 </h3>
-                <p className="mt-2 min-h-[2.6rem] max-w-[230px] text-[0.82rem] leading-snug text-ink/60">
+                <p className="mt-2 min-h-[3rem] max-w-[240px] text-base leading-snug text-ink/65">
                   {c.short}
                 </p>
                 <div className="font-display mt-3 text-lg text-ink">{formatUSD(c.price)}</div>

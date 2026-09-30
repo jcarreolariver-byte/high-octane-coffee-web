@@ -77,7 +77,7 @@ export default function WaitlistForm({ productName }: { productName: string }) {
           aria-label="Your email"
           required
           disabled={state === 'loading'}
-          className="font-mono flex-1 border-2 border-ink/25 bg-white-cool px-4 py-3 text-[0.85rem] text-ink placeholder:text-ink/35 focus:border-green focus:outline-none"
+          className="font-mono flex-1 border-2 border-ink/25 bg-white-cool px-4 py-3 text-base text-ink placeholder:text-ink/35 focus:border-green focus:outline-none"
         />
         <button
           type="submit"

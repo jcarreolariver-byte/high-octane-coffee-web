@@ -133,7 +133,7 @@ export default function Menu() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-baseline gap-2">
                             {it.favorite && (
-                              <span className="font-mono inline-flex items-center gap-1 rounded-sm bg-green px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.14em] text-white-cool">
+                              <span className="font-mono inline-flex items-center gap-1 rounded-sm bg-green px-1.5 py-0.5 text-[0.66rem] font-bold uppercase tracking-[0.14em] text-white-cool">
                                 <Star className="h-2.5 w-2.5 fill-current" />
                                 Favorite
                               </span>
@@ -143,7 +143,7 @@ export default function Menu() {
                             </h3>
                           </div>
                           {it.desc && (
-                            <p className="mt-1 text-[0.9rem] leading-snug text-ink/60">{it.desc}</p>
+                            <p className="mt-1 text-base leading-snug text-ink/65">{it.desc}</p>
                           )}
                         </div>
                         <div className="font-display shrink-0 text-xl text-green-deep">

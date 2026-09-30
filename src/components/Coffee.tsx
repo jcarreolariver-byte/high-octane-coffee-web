@@ -36,7 +36,7 @@ export default function Coffee() {
                   />
                 </div>
                 <div
-                  className="font-mono mt-4 text-[0.56rem] font-semibold uppercase tracking-[0.18em]"
+                  className="font-mono mt-4 text-[0.66rem] font-semibold uppercase tracking-[0.18em]"
                   style={{ color: c.color }}
                 >
                   {c.type}
@@ -44,7 +44,7 @@ export default function Coffee() {
                 <h3 className="font-display ink-rough mt-1 text-lg uppercase leading-none" style={{ color: c.color }}>
                   {c.name}
                 </h3>
-                <p className="mt-2 min-h-[2.6rem] max-w-[200px] text-[0.78rem] leading-snug text-ink/55">
+                <p className="mt-2 min-h-[3rem] max-w-[220px] text-base leading-snug text-ink/65">
                   {c.notes.join(' · ')}
                 </p>
                 <div className="mt-auto pt-3">

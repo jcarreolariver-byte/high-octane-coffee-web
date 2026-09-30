@@ -42,11 +42,11 @@ export default function MerchShop() {
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <div className="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-green">{m.category}</div>
+                  <div className="font-mono text-[0.66rem] uppercase tracking-[0.2em] text-green">{m.category}</div>
                   <h3 className="font-display ink-rough mt-1 text-lg uppercase leading-tight text-ink">
                     {m.name}
                   </h3>
-                  <p className="mt-1.5 text-[0.85rem] leading-snug text-ink/60">{m.short}</p>
+                  <p className="mt-1.5 text-base leading-snug text-ink/65">{m.short}</p>
                   <div className="mt-auto flex items-center justify-between pt-4">
                     <div className="font-display text-lg text-ink">
                       {m.comingSoon ? (

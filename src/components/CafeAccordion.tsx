@@ -50,7 +50,7 @@ export default function CafeAccordion() {
               >
                 <div className="font-mono text-[0.6rem] uppercase tracking-[0.22em] text-green-lit">{item.tag}</div>
                 <div className="mt-1 font-display text-2xl text-white-cool">{item.name}</div>
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-white-cool/70">{item.desc}</p>
+                <p className="mt-2 max-w-sm text-base leading-relaxed text-white-cool/75">{item.desc}</p>
               </div>
             </div>
           )
@@ -69,9 +69,9 @@ export default function CafeAccordion() {
               <div className="absolute inset-0 bg-gradient-to-t from-ink/85 to-transparent" />
             </div>
             <div className="p-5">
-              <div className="font-mono text-[0.58rem] uppercase tracking-[0.2em] text-green-lit">{item.tag}</div>
+              <div className="font-mono text-[0.66rem] uppercase tracking-[0.2em] text-green-lit">{item.tag}</div>
               <h3 className="mt-1 font-display text-lg">{item.name}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-white-cool/60">{item.desc}</p>
+              <p className="mt-1.5 text-base leading-relaxed text-white-cool/70">{item.desc}</p>
             </div>
           </div>
         ))}

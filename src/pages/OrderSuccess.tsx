@@ -61,8 +61,8 @@ export default function OrderSuccess() {
             <div className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-red-700">
               We couldn't load your order details
             </div>
-            <p className="mt-3 text-sm text-ink/70">{error}</p>
-            <p className="mt-4 text-sm text-ink/60">
+            <p className="mt-3 text-base text-ink/70">{error}</p>
+            <p className="mt-4 text-base text-ink/65">
               Your payment may have gone through — check your email for a confirmation from WooPayments.
             </p>
           </div>

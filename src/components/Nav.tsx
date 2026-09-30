@@ -119,7 +119,7 @@ export default function Nav() {
             aria-label={`Main shop phone ${CONTACT.phone}`}
             className="font-mono hidden flex-col items-end leading-tight md:flex"
           >
-            <span className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-white-cool/55 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+            <span className="text-[0.66rem] font-semibold uppercase tracking-[0.22em] text-white-cool/55 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
               Main Shop
             </span>
             <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] font-semibold tracking-wide text-green-lit [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">

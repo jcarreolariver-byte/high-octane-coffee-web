@@ -219,7 +219,7 @@ export default function HeroJourney() {
           </div>
 
           {/* Body copy */}
-          <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-ink/70 md:mx-0">
+          <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-ink/70 md:mx-0">
             Every bag of High Octane Coffee begins on a mountainside in Quindío. Follow the journey — harvested by hand,
             dried by the sun, brewed with care.
           </p>

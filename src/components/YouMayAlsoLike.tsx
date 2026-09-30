@@ -120,7 +120,7 @@ export default function YouMayAlsoLike({
                   />
                 </div>
                 <div
-                  className="font-mono mt-4 text-[0.56rem] font-semibold uppercase tracking-[0.18em]"
+                  className="font-mono mt-4 text-[0.66rem] font-semibold uppercase tracking-[0.18em]"
                   style={{ color }}
                 >
                   {label}

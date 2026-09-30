@@ -126,7 +126,7 @@ export default function Cart() {
                 <h2 className="font-display ink-rough text-xl uppercase text-ink">Order Summary</h2>
                 <StarRule className="my-4 max-w-full opacity-40" />
 
-                <div className="space-y-2 text-sm">
+                <div className="space-y-2 text-base">
                   <div className="flex justify-between">
                     <span className="text-ink/70">Subtotal</span>
                     <span className="font-display">{formatUSD(subtotal)}</span>

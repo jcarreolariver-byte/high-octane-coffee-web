@@ -72,7 +72,7 @@ export default function CafeVisit() {
                 {HOURS.map((row, i) => (
                   <div
                     key={row.d}
-                    className={`font-mono flex items-center justify-between border-b border-white/10 py-2.5 text-sm tracking-wide ${
+                    className={`font-mono flex items-center justify-between border-b border-white/10 py-2.5 text-base tracking-wide ${
                       i === today ? 'text-green-lit' : 'text-white-cool/75'
                     }`}
                   >

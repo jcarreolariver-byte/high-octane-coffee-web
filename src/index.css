@@ -39,9 +39,15 @@ body {
   background: var(--color-white-cool);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Base 16px explícito — para que ningún browser lo baje. Body/paragraph
+     text hereda de aquí. Labels y eyebrows override con text-[NNrem]. */
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+/* Form controls a 16px mínimo en iOS para prevenir zoom-on-focus */
+input, textarea, select { font-size: 16px; }
 img { display: block; max-width: 100%; }
 ::selection { background: var(--color-green); color: var(--color-white-cool); }
 

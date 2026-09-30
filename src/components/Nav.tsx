@@ -19,6 +19,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false)
   const [miniOpen, setMiniOpen] = useState(false)
   const [logoReady, setLogoReady] = useState(() => !introWillRun())
+  const [activeSection, setActiveSection] = useState<string>('')
   const { count, subtotal, lines } = useCart()
   const location = useLocation()
 
@@ -36,6 +37,46 @@ export default function Nav() {
       window.removeEventListener(INTRO_HANDOFF, onHandoff)
     }
   }, [])
+
+  /* Scroll-spy: en la home track cuál sección (#origin, #cafe, #coffee,
+     #merch) está actualmente en el viewport para marcar el link
+     correspondiente en la nav. IntersectionObserver es eficiente y
+     no impacta scroll performance. */
+  useEffect(() => {
+    if (location.pathname !== '/') { setActiveSection(''); return }
+    const ids = ['coffee', 'origin', 'merch', 'cafe']
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Escoger la sección con mayor intersección visible
+        const visible = entries.filter((e) => e.isIntersecting)
+        if (visible.length === 0) return
+        const top = visible.reduce((a, b) =>
+          a.intersectionRatio > b.intersectionRatio ? a : b,
+        )
+        setActiveSection(top.target.id)
+      },
+      // rootMargin negativo arriba: activamos la sección cuando su
+      // parte superior ya cruzó el 30% del viewport (evita flicker).
+      { threshold: [0.15, 0.35, 0.55], rootMargin: '-30% 0px -30% 0px' },
+    )
+    const seen: Element[] = []
+    ids.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) { observer.observe(el); seen.push(el) }
+    })
+    return () => seen.forEach((el) => observer.unobserve(el))
+  }, [location.pathname])
+
+  /* Compute active state per link */
+  const isActive = (href: string): boolean => {
+    // routes
+    if (href.startsWith('/coffee')) return location.pathname.startsWith('/coffee')
+    if (href.startsWith('/merch'))  return location.pathname.startsWith('/merch')
+    // hash anchors — only active on the home page
+    if (href === '/#origin') return location.pathname === '/' && activeSection === 'origin'
+    if (href === '/#cafe')   return location.pathname === '/' && activeSection === 'cafe'
+    return false
+  }
 
   return (
     <>
@@ -67,18 +108,24 @@ export default function Nav() {
         <ul className="hidden items-center gap-8 lg:flex">
           {HOME_LINKS.map(([label, href]) => (
             <li key={href}>
-              <NavLink href={href}>{label}</NavLink>
+              <NavLink href={href} active={isActive(href)}>{label}</NavLink>
             </li>
           ))}
         </ul>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <a
             href={CONTACT.phoneHref}
-            className="font-mono hidden items-center gap-2 text-[0.78rem] tracking-wide text-green-lit md:flex"
+            aria-label={`Main shop phone ${CONTACT.phone}`}
+            className="font-mono hidden flex-col items-end leading-tight md:flex"
           >
-            <Phone className="h-4 w-4" />
-            {CONTACT.phone}
+            <span className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-white-cool/55 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+              Main Shop
+            </span>
+            <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] font-semibold tracking-wide text-green-lit [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+              <Phone className="h-3.5 w-3.5" />
+              {CONTACT.phone}
+            </span>
           </a>
 
           {/* cart */}
@@ -89,15 +136,20 @@ export default function Nav() {
           >
             <Link
               to="/cart"
-              aria-label={`Cart with ${count} items`}
-              className="relative grid h-11 w-11 place-items-center rounded-full text-white-cool transition-colors hover:bg-white-cool/10"
+              aria-label={`Your cart with ${count} items`}
+              className="relative flex items-center gap-2 rounded-full px-3 py-2 text-white-cool transition-colors hover:bg-white-cool/10"
             >
-              <ShoppingBag className="h-5 w-5" />
-              {count > 0 && (
-                <span className="font-mono absolute -right-0.5 -top-0.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-green px-1 text-[0.62rem] font-bold text-white-cool">
-                  {count}
-                </span>
-              )}
+              <div className="relative">
+                <ShoppingBag className="h-5 w-5" />
+                {count > 0 && (
+                  <span className="font-mono absolute -right-2 -top-1.5 grid h-4 min-w-[18px] place-items-center rounded-full bg-green px-1 text-[0.6rem] font-bold text-white-cool">
+                    {count}
+                  </span>
+                )}
+              </div>
+              <span className="font-mono hidden text-[0.72rem] font-semibold uppercase tracking-[0.16em] [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:inline">
+                Your Cart
+              </span>
             </Link>
 
             {/* hover mini-cart */}
@@ -159,9 +211,9 @@ export default function Nav() {
 
           <Link
             to="/coffee"
-            className="font-mono hidden rounded-sm bg-green px-5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-white-cool shadow-[0_6px_0_-1px_rgba(14,61,27,0.6)] transition-transform hover:-translate-y-0.5 sm:inline-block"
+            className="font-mono hidden rounded-sm bg-green px-5 py-2.5 text-[0.78rem] font-bold uppercase tracking-[0.13em] text-white-cool shadow-[0_6px_0_-1px_rgba(14,61,27,0.6)] transition-transform hover:-translate-y-0.5 sm:inline-block"
           >
-            Shop Coffee
+            Shop Coffee Varieties
           </Link>
 
           <button
@@ -211,11 +263,13 @@ function NavLink({
   href,
   children,
   large,
+  active,
   onClick,
 }: {
   href: string
   children: React.ReactNode
   large?: boolean
+  active?: boolean
   onClick?: () => void
 }) {
   // Route (/coffee, /merch) → RouterLink. Anchor (#origin, /#cafe) → plain <a>.
@@ -223,10 +277,22 @@ function NavLink({
   const isExternal = /^https?:\/\//.test(href)
   const isRoute = !isExternal && href.startsWith('/') && !href.includes('#')
   const cls = large
-    ? 'font-display text-3xl text-white-cool'
-    : 'font-mono group relative text-[0.72rem] uppercase tracking-[0.16em] text-white-cool/80 transition-colors hover:text-white-cool'
+    ? cn(
+        'font-display text-3xl transition-colors',
+        active ? 'text-green-lit' : 'text-white-cool',
+      )
+    : cn(
+        // Fuente más grande (0.72rem → 0.88rem = +22%), text-shadow para
+        // legibilidad sobre hero video. Verde activa cuando la sección
+        // está en viewport.
+        'font-mono group relative text-[0.88rem] font-semibold uppercase tracking-[0.14em] transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.55)]',
+        active ? 'text-green-lit' : 'text-white-cool/90 hover:text-white-cool',
+      )
   const underline = !large ? (
-    <span className="absolute -bottom-1 left-0 h-px w-0 bg-green transition-all duration-300 group-hover:w-full" />
+    <span className={cn(
+      'absolute -bottom-1.5 left-0 h-[2px] bg-green-lit transition-all duration-300',
+      active ? 'w-full' : 'w-0 group-hover:w-full',
+    )} />
   ) : null
 
   if (isRoute)

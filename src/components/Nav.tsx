@@ -122,7 +122,7 @@ export default function Nav() {
             <span className="text-[0.66rem] font-semibold uppercase tracking-[0.22em] text-white-cool/55 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
               Main Shop
             </span>
-            <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] font-semibold tracking-wide text-green-lit [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+            <span className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-[0.85rem] font-semibold tracking-wide text-green-lit [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
               <Phone className="h-3.5 w-3.5" />
               {CONTACT.phone}
             </span>
@@ -147,7 +147,7 @@ export default function Nav() {
                   </span>
                 )}
               </div>
-              <span className="font-mono hidden text-[0.72rem] font-semibold uppercase tracking-[0.16em] [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:inline">
+              <span className="font-mono hidden whitespace-nowrap text-[0.72rem] font-semibold uppercase tracking-[0.16em] [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:inline">
                 Your Cart
               </span>
             </Link>
@@ -211,7 +211,7 @@ export default function Nav() {
 
           <Link
             to="/coffee"
-            className="font-mono hidden rounded-sm bg-green px-5 py-2.5 text-[0.78rem] font-bold uppercase tracking-[0.13em] text-white-cool shadow-[0_6px_0_-1px_rgba(14,61,27,0.6)] transition-transform hover:-translate-y-0.5 sm:inline-block"
+            className="font-mono hidden whitespace-nowrap rounded-sm bg-green px-5 py-2.5 text-[0.78rem] font-bold uppercase tracking-[0.13em] text-white-cool shadow-[0_6px_0_-1px_rgba(14,61,27,0.6)] transition-transform hover:-translate-y-0.5 sm:inline-block"
           >
             Shop Coffee Varieties
           </Link>
@@ -244,13 +244,21 @@ export default function Nav() {
               onClick={() => setOpen(false)}
               className="font-display text-3xl text-white-cool"
             >
-              Cart {count > 0 && <span className="text-green">({count})</span>}
+              Your Cart {count > 0 && <span className="text-green">({count})</span>}
             </Link>
             <a
               href={CONTACT.phoneHref}
-              className="font-mono mt-4 rounded-sm bg-green px-6 py-3 text-sm font-bold uppercase tracking-widest text-white-cool"
+              onClick={() => setOpen(false)}
+              className="mt-6 flex flex-col items-center"
+              aria-label={`Main shop phone ${CONTACT.phone}`}
             >
-              {CONTACT.phone}
+              <span className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-white-cool/55">
+                Main Shop
+              </span>
+              <span className="mt-1.5 inline-flex items-center gap-2 rounded-sm bg-green px-6 py-3 text-base font-bold tracking-wide text-white-cool">
+                <Phone className="h-4 w-4" />
+                {CONTACT.phone}
+              </span>
             </a>
           </motion.div>
         )}
@@ -282,11 +290,12 @@ function NavLink({
         active ? 'text-green-lit' : 'text-white-cool',
       )
     : cn(
-        // Fuente más grande (0.72rem → 0.88rem = +22%), text-shadow para
-        // legibilidad sobre hero video. Verde activa cuando la sección
-        // está en viewport.
-        'font-mono group relative text-[0.88rem] font-semibold uppercase tracking-[0.14em] transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.55)]',
-        active ? 'text-green-lit' : 'text-white-cool/90 hover:text-white-cool',
+        // Cliente pidió cambiar de font-mono (Oswald condensed uppercase)
+        // a font-display (Alfa Slab One) — la misma tipografía chunky del
+        // menú mobile. Sin uppercase, tracking normal, whitespace-nowrap
+        // para evitar wraps ("Visit Us" es 2 palabras).
+        'font-display group relative whitespace-nowrap text-[1.05rem] leading-none transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.55)]',
+        active ? 'text-green-lit' : 'text-white-cool/95 hover:text-white-cool',
       )
   const underline = !large ? (
     <span className={cn(

@@ -18,30 +18,36 @@ export default function Menu() {
   const group = MENU[activeGroup]
 
   // Deep-link: /menu#<section-slug>?item=<item-name> desde otras partes del
-  // sitio (ej. CafeAccordion). Activa la tab correcta, hace scroll a la
-  // sección, y opcionalmente resalta un item por 3 segundos.
+  // sitio (ej. CafeAccordion). React Router mete todo lo que viene tras '#'
+  // en location.hash, así que el ?item= hay que extraerlo del hash mismo.
+  // Deep-link: /menu#<section-slug>?item=<item-name> desde otras partes del
+  // sitio (ej. CafeAccordion). React Router mete todo lo que viene tras '#'
+  // en location.hash, así que el ?item= hay que extraerlo del hash mismo.
+  // El highlight queda activo mientras el usuario esté en esta vista — una
+  // CSS animation finita (animate-ping-highlight, ver index.css) corre 3
+  // ciclos y luego el estilo se desvanece sólo. Evita el setTimeout anidado
+  // que StrictMode doble-invocaba.
   useEffect(() => {
-    const hash = location.hash.replace(/^#/, '')
-    const params = new URLSearchParams(location.search)
-    const itemName = params.get('item')
+    const raw = location.hash.replace(/^#/, '')
+    if (!raw) return
+    const [slug, query = ''] = raw.split('?')
+    const itemName = new URLSearchParams(query).get('item')
 
-    if (!hash) return
-
-    const groupIdx = findGroupBySection(hash)
+    const groupIdx = findGroupBySection(slug)
     if (groupIdx >= 0) setActiveGroup(groupIdx)
 
-    // Espera un tick para que el tab se cambie y renderice antes de scroll
+    // Espera un tick para que el tab cambie y renderice antes de scroll.
     const t = setTimeout(() => {
-      const el = document.getElementById(`section-${hash}`)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      if (itemName) {
-        setHighlightedItem(itemName)
-        setTimeout(() => setHighlightedItem(null), 3000)
-      }
+      const itemEl = itemName
+        ? document.getElementById(`item-${sectionSlug(slug)}-${sectionSlug(itemName)}`)
+        : null
+      const target = itemEl ?? document.getElementById(`section-${slug}`)
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      if (itemName) setHighlightedItem(itemName)
     }, 100)
 
     return () => clearTimeout(t)
-  }, [location.hash, location.search])
+  }, [location.hash])
 
   return (
     <main className="grain relative min-h-screen bg-white-cool pb-24 pt-24 text-ink md:pt-28">
@@ -122,10 +128,11 @@ export default function Menu() {
                     return (
                     <li
                       key={it.name}
+                      id={`item-${sectionSlug(s.title)}-${sectionSlug(it.name)}`}
                       className={
-                        'border-b border-dashed border-ink/12 pb-4 last:border-0 transition-all duration-500 ' +
+                        'scroll-mt-28 border-b border-dashed border-ink/12 pb-4 last:border-0 transition-all duration-500 ' +
                         (isHighlighted
-                          ? '-mx-3 rounded-md border border-solid border-green bg-green/8 px-3 py-3 shadow-[0_0_0_3px_rgba(30,78,46,0.15)] animate-pulse'
+                          ? '-mx-3 rounded-md border border-solid border-green bg-green/10 px-3 py-3 highlight-ping'
                           : '')
                       }
                     >

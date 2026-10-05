@@ -1,4 +1,5 @@
-import { MapPin, Phone, Navigation } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { MapPin, Phone, Navigation, ArrowUpRight } from 'lucide-react'
 import { Reveal, IconInstagram, IconFacebook, IconTikTok } from './ui'
 import CafeAccordion from './CafeAccordion'
 import { HOURS, CONTACT } from '@/data'
@@ -11,18 +12,34 @@ export default function CafeVisit() {
       {/* ── Café gallery (light) ── */}
       <section id="cafe" className="relative overflow-hidden bg-white-cool py-24 text-ink md:py-32">
         <div className="mx-auto w-[90vw] max-w-6xl">
-          <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <Reveal>
-                <h2 className="font-display display-tight text-[clamp(2.2rem,5.5vw,4.5rem)] text-ink">
-                  MORE THAN <span className="text-green-deep">BEANS</span>
-                </h2>
+                <Link
+                  to="/menu"
+                  aria-label="See the full food menu"
+                  className="group inline-flex items-start gap-3"
+                >
+                  <h2 className="font-display display-tight text-[clamp(2.2rem,5.5vw,4.5rem)] text-ink">
+                    MORE THAN <span className="text-green-deep">BEANS</span>
+                  </h2>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="mt-2 h-6 w-6 shrink-0 translate-y-1 text-ink/35 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:text-green group-hover:opacity-100 md:h-8 md:w-8"
+                  />
+                </Link>
               </Reveal>
             </div>
             <Reveal delay={0.1}>
-              <p className="font-mono hidden text-[0.66rem] uppercase tracking-[0.2em] text-ink/40 md:block">
-                Hand-crafted · Made fresh daily
-              </p>
+              <Link to="/menu" className="group inline-flex max-w-sm flex-col text-ink/60 transition-colors hover:text-green md:items-end md:text-right">
+                <span>Hand-crafted · Made fresh daily.</span>
+                <span
+                  aria-hidden
+                  className="font-mono mt-2 inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-green opacity-70 transition-opacity group-hover:opacity-100"
+                >
+                  See full menu →
+                </span>
+              </Link>
             </Reveal>
           </div>
 

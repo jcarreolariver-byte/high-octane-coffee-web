@@ -1,10 +1,17 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { cafeItems } from '@/data'
 
 /**
- * Interactive image accordion — adapted from 21st.dev "Interactive Image Accordion"
- * by @thanh (minhxthanh). Restyled for High Octane + descriptions + responsive fallback.
+ * Each card deep-links into /menu#<section-slug>?item=<item-name> — the Menu
+ * page activates the correct tab, scrolls to the section, and briefly
+ * highlights the item (see src/pages/Menu.tsx).
  */
+function menuHref(item: (typeof cafeItems)[number]): string {
+  const base = `/menu#${item.menuSection}`
+  return item.item ? `${base}?item=${encodeURIComponent(item.item)}` : base
+}
+
 export default function CafeAccordion() {
   const [active, setActive] = useState(0)
 
@@ -15,13 +22,13 @@ export default function CafeAccordion() {
         {cafeItems.map((item, i) => {
           const isActive = i === active
           return (
-            <div
+            <Link
               key={item.name}
+              to={menuHref(item)}
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
-              tabIndex={0}
-              aria-label={item.name}
-              className="group relative min-w-0 overflow-hidden rounded-2xl ring-1 ring-black/10 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              aria-label={`${item.name} — view on menu`}
+              className="group relative block min-w-0 overflow-hidden rounded-2xl ring-1 ring-black/10 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green"
               style={{ flexGrow: isActive ? 6 : 1, flexBasis: 0 }}
             >
               <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
@@ -51,8 +58,11 @@ export default function CafeAccordion() {
                 <div className="font-mono text-[0.6rem] uppercase tracking-[0.22em] text-green-lit">{item.tag}</div>
                 <div className="mt-1 font-display text-2xl text-white-cool">{item.name}</div>
                 <p className="mt-2 max-w-sm text-base leading-relaxed text-white-cool/75">{item.desc}</p>
+                <div className="font-mono mt-3 inline-flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-green-lit">
+                  See on menu →
+                </div>
               </div>
-            </div>
+            </Link>
           )
         })}
       </div>
@@ -60,9 +70,11 @@ export default function CafeAccordion() {
       {/* mobile : horizontal snap scroll */}
       <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {cafeItems.map((item) => (
-          <div
+          <Link
             key={item.name}
-            className="w-[80%] shrink-0 snap-center overflow-hidden rounded-2xl bg-ink text-white-cool"
+            to={menuHref(item)}
+            aria-label={`${item.name} — view on menu`}
+            className="block w-[80%] shrink-0 snap-center overflow-hidden rounded-2xl bg-ink text-white-cool focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green"
           >
             <div className="relative aspect-[4/5] overflow-hidden">
               <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -72,8 +84,11 @@ export default function CafeAccordion() {
               <div className="font-mono text-[0.66rem] uppercase tracking-[0.2em] text-green-lit">{item.tag}</div>
               <h3 className="mt-1 font-display text-lg">{item.name}</h3>
               <p className="mt-1.5 text-base leading-relaxed text-white-cool/70">{item.desc}</p>
+              <div className="font-mono mt-3 inline-flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-green-lit">
+                See on menu →
+              </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </>

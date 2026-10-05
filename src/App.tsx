@@ -14,6 +14,7 @@ import OrderSuccess from './pages/OrderSuccess'
 import SubscriptionConfirmed from './pages/SubscriptionConfirmed'
 import HeroPreview from './pages/HeroPreview'
 import HeroPreviewJourney from './pages/HeroPreviewJourney'
+import MenuPage from './pages/Menu'
 import { CartProvider } from './lib/cart'
 
 // Smooth-scroll for in-page hash links. Only intercept links to the CURRENT route.
@@ -71,6 +72,7 @@ export default function App() {
           <Route path="/coffee/:slug" element={<CoffeeProduct />} />
           <Route path="/merch" element={<MerchShop />} />
           <Route path="/merch/:slug" element={<MerchProduct />} />
+          <Route path="/menu" element={<MenuPage />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/success/:id" element={<OrderSuccess />} />

@@ -67,20 +67,21 @@ const ScrollExpandMedia = ({
   // media grows from a small poster-card to a near-fullscreen frame.
   // Scale interpolates cleanly (unitless) — mixing 'px' and 'vw' en useTransform
   // silently breaks the animation on some browsers.
-  const mediaScaleRaw = useTransform(scrollYProgress, [0, 0.9], isMobile ? [0.68, 1] : [0.36, 1])
-  /* Spring suaviza microhipos del scroll. Parámetros calibrados por
-     dispositivo:
-     - Mobile: tighter (damping alto + stiffness alto) para que siga
-       el gesto sin sentirse "atrasado" pero absorbiendo microhipos.
-     - Desktop: más relajado, se ve un tiny follow suave. */
+  /* Mobile: amplitud reducida 0.82→1 (antes 0.68→1). Con los frames que
+     ya tienen zoom natural del video, 47% de escala extra se sentía como
+     cámara errática. 18% apenas da la sensación de "crece al scrollear"
+     sin pelear con el contenido. Desktop se queda igual. */
+  const mediaScaleRaw = useTransform(scrollYProgress, [0, 0.9], isMobile ? [0.82, 1] : [0.36, 1])
   const mediaScale = useSpring(mediaScaleRaw, isMobile
     ? { damping: 50, stiffness: 500, mass: 0.35 }
     : { damping: 30, stiffness: 220, mass: 0.6 })
   const mediaOverlay = useTransform(scrollYProgress, [0, 0.9], [0.4, 0.1])
 
-  // subtle parallax on the title (positive & negative to alternate lines)
-  const textShift = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? 22 : 20])
-  const textShiftNeg = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? -22 : -20])
+  /* Parallax de texto desactivado en móvil — con la escala del media
+     cambiando, el movimiento extra del título genera percepción de
+     "saltos" en lugar de parallax sutil. */
+  const textShift = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? 0 : 20])
+  const textShiftNeg = useTransform(scrollYProgress, [0, 0.9], [0, isMobile ? 0 : -20])
 
   // background photo fades as the media grows to take over.
   // En mobile lo mantenemos a full opacity — una animación menos compitiendo
@@ -99,8 +100,12 @@ const ScrollExpandMedia = ({
       className="relative h-[200vh] w-full"
       style={{ contain: 'paint' }}
     >
+      {/* 100svh en lugar de 100dvh — svh es el "small viewport" que NO
+          cambia cuando el browser móvil oculta/muestra su barra de
+          direcciones al scrollear. Con dvh el stage se redimensiona
+          en pleno movimiento y se siente como "respiro" raro en el video. */}
       <div
-        className="sticky top-0 flex h-[100dvh] w-full items-center justify-center overflow-hidden"
+        className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden"
         style={{ contain: 'layout paint style', isolation: 'isolate' }}
       >
         {/* fullscreen background (fades out) */}

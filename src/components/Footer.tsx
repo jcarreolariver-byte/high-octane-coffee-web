@@ -8,7 +8,7 @@ export default function Footer() {
         <div>
           <img src="/img/logo.webp" alt="High Octane Coffee" className="h-24 w-auto" />
           <p className="mt-4 max-w-xs text-base text-white-cool/70">
-            Real Colombian Coffee Grown by Real Colombians. Café, coffee & community in Monroe, NC.
+            Real Colombian Coffee Grown by Real Colombians. Coffee & community in Monroe, NC.
           </p>
           <div className="mt-6 flex gap-3">
             {[
@@ -44,7 +44,7 @@ export default function Footer() {
           <ul className="mt-4 space-y-2 text-sm text-white-cool/70">
             <li><a href={CONTACT.mapsQuery} target="_blank" rel="noopener" className="hover:text-green-lit">{CONTACT.address}</a></li>
             <li><a href={CONTACT.phoneHref} className="hover:text-green-lit">{CONTACT.phone}</a></li>
-            <li><a href="#cafe" className="hover:text-green-lit">The Café</a></li>
+            <li><a href="#cafe" className="hover:text-green-lit">The Spot</a></li>
           </ul>
         </div>
       </div>

@@ -60,7 +60,7 @@ export function Banner({
   return (
     <span
       className={cn(
-        'font-mono ink-rough inline-flex items-center gap-3 px-6 py-2 text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-white-cool',
+        'font-display inline-flex items-center gap-3 px-6 py-2.5 text-[0.95rem] uppercase tracking-[0.1em] text-white-cool',
         className,
       )}
       style={{

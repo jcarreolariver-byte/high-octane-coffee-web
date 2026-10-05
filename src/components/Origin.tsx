@@ -24,13 +24,13 @@ export default function Origin() {
             style={{ y: y1 }}
             className="absolute left-0 top-0 h-[78%] w-[72%] overflow-hidden rounded-2xl shadow-[0_40px_70px_-34px_rgba(0,0,0,0.55)]"
           >
-            <img src="/img/cherries-owner.webp" alt="Coffee farm owner showing freshly picked cherries" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+            <img src="/img/roasting.webp" alt="The owners at the Quantik roaster" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           </motion.div>
           <motion.div
             style={{ y: y2 }}
             className="absolute bottom-0 right-0 h-[52%] w-[52%] overflow-hidden rounded-2xl border-4 border-white-cool shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)]"
           >
-            <img src="/img/roasting.webp" alt="The owners at the Quantik roaster" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+            <img src="/img/cherries-owner.webp" alt="Coffee farm owner showing freshly picked cherries" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           </motion.div>
           <div className="font-mono absolute -bottom-3 left-2 rounded-sm bg-green px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-white-cool shadow-lg">
             Direct from the source

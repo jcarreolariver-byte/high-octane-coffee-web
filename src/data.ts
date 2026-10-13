@@ -135,6 +135,9 @@ export const CONTACT = {
   address: '114 Lancaster Ave, Monroe, NC 28112',
   phone: '(980) 476-5013',
   phoneHref: 'tel:+19804765013',
+  // Misma casilla desde la que WooCommerce manda los correos de pedido.
+  email: 'info@highoctaneco.com',
+  emailHref: 'mailto:info@highoctaneco.com',
   mapsQuery: 'https://maps.google.com/?q=High+Octane+Coffee+114+Lancaster+Ave+Monroe+NC',
   // Ruta en Google Maps hasta la tienda (abre la app en el teléfono).
   directions:

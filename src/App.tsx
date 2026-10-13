@@ -13,6 +13,9 @@ import OrderSuccess from './pages/OrderSuccess'
 import SubscriptionConfirmed from './pages/SubscriptionConfirmed'
 import MenuPage from './pages/Menu'
 import Links from './pages/Links'
+import ShippingReturns from './pages/ShippingReturns'
+import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
 import NotFound from './pages/NotFound'
 import { CartProvider } from './lib/cart'
 
@@ -148,6 +151,9 @@ export default function App() {
           <Route path="/merch/:slug" element={<MerchProduct />} />
           <Route path="/menu" element={<MenuPage />} />
           <Route path="/links" element={<Links />} />
+          <Route path="/shipping-returns" element={<ShippingReturns />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route
             path="/cart"
             element={

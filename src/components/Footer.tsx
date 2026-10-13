@@ -1,5 +1,12 @@
+import { Link } from 'react-router-dom'
 import { IconInstagram, IconFacebook, IconTikTok } from './ui'
 import { CONTACT } from '@/data'
+
+const LEGAL_LINKS = [
+  { to: '/shipping-returns', label: 'Shipping & Returns' },
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/terms', label: 'Terms of Service' },
+]
 
 export default function Footer() {
   return (
@@ -64,6 +71,17 @@ export default function Footer() {
           </a>
         </span>
       </div>
+
+      <nav
+        aria-label="Store policies"
+        className="font-mono mx-auto mt-4 flex w-[90vw] max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[0.72rem] text-white-cool/45 md:justify-start"
+      >
+        {LEGAL_LINKS.map((l) => (
+          <Link key={l.to} to={l.to} className="py-1 transition-colors hover:text-green-lit">
+            {l.label}
+          </Link>
+        ))}
+      </nav>
     </footer>
   )
 }

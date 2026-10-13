@@ -51,7 +51,9 @@
 /my-account/*                 /                              301!
 /home/                        /                              301!
 /high-octane-qr-social-media/ /                              301!
-/privacy-policy/              /                              301!
+# La política vieja de WP ahora tiene página propia. Sin regla /privacy/ →
+# /privacy (sería bucle, ver arriba).
+/privacy-policy/              /privacy                       301!
 
 # Old WP media (images indexed by Google Images, social preview crawls).
 # Proxy to the admin subdomain so historical URLs keep serving assets.

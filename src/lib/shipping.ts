@@ -22,6 +22,9 @@ export function isLocalZip(postcode: string, state: string): boolean {
 const BOX_SMALL  = { name: 'Small' as const,  cap: 2,  cost: 13.65 }
 const BOX_MEDIUM = { name: 'Medium' as const, cap: 5,  cost: 24.8 }
 const BOX_LARGE  = { name: 'Large' as const,  cap: 10, cost: 34.0 }
+// La tabla de /shipping-returns sale de aquí: si cambia una tarifa, la página
+// se actualiza sola (create-order.ts tiene su copia; cambiar las dos).
+export const FLAT_RATE_BOXES = [BOX_SMALL, BOX_MEDIUM, BOX_LARGE] as const
 
 /** Empaque mínimo-costo para USPS Flat Rate Boxes. */
 export function packBoxes(qty: number): { boxes: ('Small' | 'Medium' | 'Large')[]; cost: number } {

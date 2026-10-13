@@ -9,7 +9,7 @@ import { quoteShipping } from '@/lib/shipping'
 import { getStripe } from '@/lib/stripe'
 import { loadGoogleMaps, isGoogleMapsAvailable, MONROE_NC, haversineMiles, pickComponent } from '@/lib/google-maps'
 
-const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY']
+const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY']
 
 /**
  * Wrapper que provee el contexto de Stripe Elements. Necesita un `amount`
@@ -450,6 +450,18 @@ function CheckoutInner() {
               >
                 {submitting ? 'Processing Payment…' : `Pay ${formatUSD(totalPreview)}`}
               </button>
+              {/* Pestaña nueva: salir de aquí borraría lo que el cliente ya escribió. */}
+              <p className="mt-3 text-center text-[0.8rem] leading-snug text-ink/55">
+                By placing your order you agree to our{' '}
+                <a href="/terms" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-green">
+                  Terms
+                </a>{' '}
+                and{' '}
+                <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-green">
+                  Privacy Policy
+                </a>
+                .
+              </p>
             </div>
           </aside>
         </form>

@@ -147,9 +147,13 @@ console.log(`✓ Wrote ${OUT}`)
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://highoctaneco.com').replace(/\/+$/, '')
 const SITEMAP_OUT = resolve(REPO_ROOT, 'public/sitemap.xml')
 const STATIC_ROUTES = ['/', '/coffee', '/merch', '/menu', '/links']
+// Páginas legales: listadas para que Google/Stripe las encuentren, con
+// prioridad baja (no compiten con la tienda en resultados).
+const LEGAL_ROUTES = ['/shipping-returns', '/privacy', '/terms']
 const today = new Date().toISOString().slice(0, 10)
 const urls = [
   ...STATIC_ROUTES.map((p) => ({ loc: `${SITE_URL}${p}`, priority: p === '/' ? '1.0' : '0.9' })),
+  ...LEGAL_ROUTES.map((p) => ({ loc: `${SITE_URL}${p}`, priority: '0.3', changefreq: 'yearly' })),
   ...coffees.map((c) => ({ loc: `${SITE_URL}/coffee/${c.slug}`, priority: '0.8' })),
   ...merch.filter((m) => !m.comingSoon).map((m) => ({ loc: `${SITE_URL}/merch/${m.slug}`, priority: '0.7' })),
 ]
@@ -158,7 +162,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${urls.map((u) => `  <url>
     <loc>${u.loc}</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>${u.changefreq || 'weekly'}</changefreq>
     <priority>${u.priority}</priority>
   </url>`).join('\n')}
 </urlset>

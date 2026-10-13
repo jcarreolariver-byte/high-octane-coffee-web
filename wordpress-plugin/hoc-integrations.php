@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.5.7
+ * Version:     1.5.8
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -128,7 +128,7 @@ add_filter('mailpoet_confirmation_email_body', function ($body = '', $subscriber
 add_action('template_redirect', function () {
     try {
         if (function_exists('is_page') && is_page('subscription-confirmed')) {
-            $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctainenc.netlify.app';
+            $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctaneco.com';
             wp_redirect(rtrim($site, '/') . '/subscription-confirmed', 302);
             exit;
         }
@@ -140,7 +140,7 @@ add_action('template_redirect', function () {
 // Filter de respaldo por si MailPoet lo consume en alguna versión.
 add_filter('mailpoet_subscription_confirm_page_url', function ($url = '') {
     try {
-        $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctainenc.netlify.app';
+        $site = defined('HOC_SITE_URL') ? HOC_SITE_URL : 'https://highoctaneco.com';
         return rtrim($site, '/') . '/subscription-confirmed';
     } catch (\Throwable $e) {
         error_log('[hoc] confirm_page_url error: ' . $e->getMessage());

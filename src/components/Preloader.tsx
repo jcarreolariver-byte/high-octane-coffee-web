@@ -39,6 +39,7 @@ export default function Preloader() {
     window.addEventListener('pointerdown', skip)
     return () => {
       prog.stop()
+      document.body.style.overflow = ''
       window.removeEventListener('wheel', skip)
       window.removeEventListener('touchstart', skip)
       window.removeEventListener('keydown', skip)

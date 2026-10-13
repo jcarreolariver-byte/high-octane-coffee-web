@@ -113,6 +113,14 @@ export const cafeItems = [
   { img: '/img/cafe-acai.webp',   tag: 'Creamery', name: 'Açaí Bowl',        desc: 'Blended açaí topped with fruit, granola and coconut. Bright and energizing.',  menuSection: 'acai-bowls', item: 'High Octane Bowl' },
 ]
 
+// La línea de la marca, tal cual aparece en el sitio (banner de Coffee y footer).
+export const BRAND_LINE = 'Real Colombian Coffee Grown by Real Colombians'
+
+// Zona horaria de la tienda (Monroe, NC). Con ella /links calcula si está
+// abierto ahora, sin importar dónde esté el teléfono de quien escanea.
+export const TIMEZONE = 'America/New_York'
+
+// Índice = día de la semana de JS (0 = domingo). Formato "H:MM – H:MM" en 24 h.
 export const HOURS = [
   { d: 'Sunday', h: '9:00 – 15:00' },
   { d: 'Monday', h: '7:00 – 19:00' },
@@ -128,6 +136,14 @@ export const CONTACT = {
   phone: '(980) 476-5013',
   phoneHref: 'tel:+19804765013',
   mapsQuery: 'https://maps.google.com/?q=High+Octane+Coffee+114+Lancaster+Ave+Monroe+NC',
+  // Ruta en Google Maps hasta la tienda (abre la app en el teléfono).
+  directions:
+    'https://www.google.com/maps/dir/?api=1&destination=High+Octane+Coffee%2C+114+Lancaster+Ave%2C+Monroe%2C+NC+28112',
+  // TODO: cambiar por el enlace directo de reseñas del Perfil de Negocio de
+  // Google (Google Business Profile → "Pedir reseñas", tipo g.page/r/…/review).
+  // Mientras tanto abre la ficha del negocio en Maps, donde está "Escribir reseña".
+  googleReview:
+    'https://www.google.com/maps/search/?api=1&query=High+Octane+Coffee%2C+114+Lancaster+Ave%2C+Monroe%2C+NC+28112',
   mapEmbed:
     'https://maps.google.com/maps?q=High%20Octane%20Coffee%20114%20Lancaster%20Ave%20Monroe%20NC&t=&z=16&ie=UTF8&iwloc=&output=embed',
   instagram: 'https://www.instagram.com/highoctane_co/',

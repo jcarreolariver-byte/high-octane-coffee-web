@@ -31,3 +31,6 @@ highoctane-packaging-deploy.zip
 .env.*
 !.env.example
 .claude/
+
+# Archivos de imprenta (49 MB, no son parte del sitio)
+print/

@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/img/logo.png" />
+    <!-- Favicons generados desde /img/logo.png (antes se servía el logo de 300 KB) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>High Octane Coffee — Real Colombian · Monroe, NC</title>
     <meta name="description" content="High Octane Coffee, Creamery & Eatery — Real Colombian coffee grown by real Colombians in Quindío, Colombia. Café, coffee & community in Monroe, NC. Since 2023." />
@@ -14,23 +17,26 @@
     <meta property="og:title" content="High Octane Coffee — Real Colombian · Monroe, NC" />
     <meta property="og:description" content="Real Colombian coffee grown by real Colombians in Quindío, Colombia. Six signature coffees to brew at home." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
-    <meta property="og:image" content="%VITE_SITE_URL%/img/hero-mountains.png" />
+    <meta property="og:image" content="%VITE_SITE_URL%/img/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="High Octane Coffee bags against Colombian mountains" />
+    <meta property="og:image:alt" content="High Octane Coffee logo and coffee bags against the Colombian mountains" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="High Octane Coffee — Real Colombian" />
     <meta name="twitter:description" content="Real Colombian coffee grown by real Colombians in Quindío, Colombia. Shop six signature coffees." />
-    <meta name="twitter:image" content="%VITE_SITE_URL%/img/hero-mountains.png" />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/img/og-image.jpg" />
+    <meta name="twitter:image:alt" content="High Octane Coffee logo and coffee bags against the Colombian mountains" />
 
-    <!-- Preload critical hero poster — muestra algo mientras carga el video -->
-    <link rel="preload" as="image" href="/img/hero-mountains.png" fetchpriority="high" />
+    <!-- Preload del fondo del hero — el mismo .webp que pinta Hero.tsx
+         (antes precargaba el .png de 854 KB que nadie usaba) -->
+    <link rel="preload" as="image" type="image/webp" href="/img/hero-mountains.webp" fetchpriority="high" />
 
-    <!-- Canonical + SEO basics -->
-    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <!-- Canonical: lo pone App.tsx por ruta (CanonicalLink). Uno fijo aquí
+         marcaría TODAS las páginas como duplicado de la portada. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@400;500;600;700&family=Kaushan+Script&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />

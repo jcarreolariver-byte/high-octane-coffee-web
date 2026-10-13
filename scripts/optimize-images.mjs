@@ -3,6 +3,12 @@
  * Convierte PNG grandes a WebP con quality alto. Deja el PNG original
  * intacto (para fallback en <picture>). Corre local o en Netlify build.
  * Idempotente — omite conversiones ya hechas si el .webp es más nuevo.
+ *
+ * En Netlify (NETLIFY=true) basta con que el .webp exista: el clon es
+ * nuevo, las fechas no dicen nada y sin esto recodificaba todo en cada
+ * build (minutos de build = créditos). Los .webp van commiteados.
+ * Si cambias un PNG, corre `npm run build` (o este script) en local antes
+ * de commitear; `--force` regenera todos.
  */
 import { readdirSync, statSync, existsSync } from 'node:fs'
 import { resolve, extname, basename, join } from 'node:path'
@@ -11,6 +17,8 @@ import sharp from 'sharp'
 
 const __dirname = resolve(fileURLToPath(import.meta.url), '..')
 const PUBLIC_IMG = resolve(__dirname, '../public/img')
+const ON_NETLIFY = process.env.NETLIFY === 'true'
+const FORCE = process.argv.includes('--force')
 
 // Directorios a optimizar (y su config)
 const TARGETS = [
@@ -46,8 +54,9 @@ for (const t of TARGETS) {
     const outName = basename(f, extname(f)) + '.webp'
     const outPath = join(dir, outName)
 
-    // Skip si el WebP existe y es más nuevo que el source
-    if (existsSync(outPath)) {
+    // Skip si el WebP existe (en Netlify) o es más nuevo que el source (local)
+    if (!FORCE && existsSync(outPath)) {
+      if (ON_NETLIFY) continue
       const inStat = statSync(inPath)
       const outStat = statSync(outPath)
       if (outStat.mtimeMs > inStat.mtimeMs) continue

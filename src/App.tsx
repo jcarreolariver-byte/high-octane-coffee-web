@@ -12,9 +12,8 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderSuccess from './pages/OrderSuccess'
 import SubscriptionConfirmed from './pages/SubscriptionConfirmed'
-import HeroPreview from './pages/HeroPreview'
-import HeroPreviewJourney from './pages/HeroPreviewJourney'
 import MenuPage from './pages/Menu'
+import NotFound from './pages/NotFound'
 import { CartProvider } from './lib/cart'
 
 // Smooth-scroll for in-page hash links. Only intercept links to the CURRENT route.
@@ -42,6 +41,24 @@ function SmoothScrollLinks() {
   return null
 }
 
+// Canonical por ruta (https://highoctaneco.com/coffee/bourbon, etc.). Va aquí y
+// no en index.html porque el SPA sirve el mismo HTML en todas las URLs: uno
+// fijo a "/" le diría a Google que cada página es copia de la portada.
+const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://highoctaneco.com').replace(/\/+$/, '')
+function CanonicalLink() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!link) {
+      link = document.createElement('link')
+      link.rel = 'canonical'
+      document.head.appendChild(link)
+    }
+    link.href = SITE_URL + (pathname === '/' ? '/' : pathname.replace(/\/+$/, ''))
+  }, [pathname])
+  return null
+}
+
 // Reset scroll to top on route change (unless it's a hash link)
 function ScrollToTop() {
   const location = useLocation()
@@ -66,6 +83,7 @@ export default function App() {
         <Nav />
         <SmoothScrollLinks />
         <ScrollToTop />
+        <CanonicalLink />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/coffee" element={<CoffeeShop />} />
@@ -77,9 +95,7 @@ export default function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/success/:id" element={<OrderSuccess />} />
           <Route path="/subscription-confirmed" element={<SubscriptionConfirmed />} />
-          <Route path="/preview/hero-magazine" element={<HeroPreview />} />
-          <Route path="/preview/hero-journey" element={<HeroPreviewJourney />} />
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />
       </CartProvider>

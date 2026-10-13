@@ -1,4 +1,7 @@
 import type { Handler } from '@netlify/functions'
+// Datos puros compartidos con el frontend (esbuild los mete en el bundle).
+import { coffees, merch, grindOptions, prepOptions } from '../../src/lib/catalog'
+import { isLocalZip } from '../../src/lib/shipping'
 
 /**
  * Fase 3a — checkout backend.
@@ -15,7 +18,8 @@ import type { Handler } from '@netlify/functions'
  * /order/success/:id gracias al filter del mismo plugin.
  */
 
-type Item = { slug: string; category: 'coffee' | 'merch'; qty: number }
+type ItemOptions = { grind?: unknown; prep?: unknown; size?: unknown; color?: unknown }
+type Item = { slug: string; category: 'coffee' | 'merch'; qty: number; options?: ItemOptions }
 type Addr = {
   first_name: string
   last_name: string
@@ -33,17 +37,21 @@ type Payload = {
   billing: Addr
   shipping?: Addr
   returnBase: string
-  distanceMiles?: number  // Google Places → Haversine (frontend)
+  // (Clientes viejos mandaban distanceMiles; se ignora — ver calcShipping.)
 }
 
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/** Cada línea necesita slug (texto) y qty (número > 0); si no, 400 y no 500. */
+function isValidItem(it: unknown): it is Item {
+  if (!it || typeof it !== 'object') return false
+  const { slug, qty } = it as { slug?: unknown; qty?: unknown }
+  return typeof slug === 'string' && slug.trim() !== '' && typeof qty === 'number' && Number.isFinite(qty) && qty > 0
+}
+
 // Fase 3a: shipping calculado server-side (autoritativo). Postcodes locales
 // = free. Resto de USA = USPS Flat Rate Boxes con empaque óptimo multi-caja.
-// Fase 4 puede reemplazar por Google Distance Matrix sin cambiar el contrato.
-// Postcodes locales conocidos — fallback cuando el cliente no viene de
-// Google Places (no tenemos distance_miles). Cubre la zona core de Monroe.
-const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28174'])
+// La lista de ZIPs locales se edita en src/lib/shipping.ts (LOCAL_POSTCODES).
 const BOX_SMALL_CAP = 2
 const BOX_SMALL_COST = 13.65
 const BOX_MEDIUM_CAP = 5
@@ -90,27 +98,50 @@ function boxLabel(boxes: string[]): string {
 
 function calcShipping(
   postcode: string,
+  state: string,
   country: string,
   totalQty: number,
-  distanceMiles?: number,
 ) {
-  const pc = (postcode || '').trim().split('-')[0]
   const cc = (country || '').trim().toUpperCase()
   if (cc !== 'US') return null
-  // Preferimos distancia real cuando el cliente la envía (viene de Google
-  // Places en el frontend). Sanity check: número positivo, cap alto.
-  if (typeof distanceMiles === 'number' && distanceMiles >= 0 && distanceMiles <= 5000 && distanceMiles <= 10) {
-    return {
-      method_id: 'free_shipping',
-      method_title: `Free Local Delivery (${distanceMiles.toFixed(1)} mi)`,
-      cost: 0,
-    }
-  }
-  if (typeof distanceMiles !== 'number' && LOCAL_POSTCODES.has(pc)) {
+  // Envío local gratis: lo decide SOLO el server, por ZIP de envío + estado
+  // NC. La distancia que calcula el navegador no cuenta (se puede falsear).
+  if (isLocalZip(postcode, state)) {
     return { method_id: 'free_shipping', method_title: 'Free Local Shipping', cost: 0 }
   }
   const { boxes, cost } = packBoxes(totalQty)
   return { method_id: 'flat_rate', method_title: boxLabel(boxes), cost }
+}
+
+/**
+ * Opciones de la línea validadas contra el catálogo (lista blanca). Lo que
+ * no esté ahí se descarta. Devuelve ETIQUETAS legibles ("Ground", "French
+ * Press", "M", "Racing Green") — el plugin las guarda tal cual como meta
+ * visible del item, así salen en el pedido de WooCommerce y en los correos.
+ */
+function cleanOptions(it: Item): Record<string, string> {
+  const raw: ItemOptions = it.options && typeof it.options === 'object' ? it.options : {}
+  const slug = (it.slug || '').trim().toLowerCase()
+  const out: Record<string, string> = {}
+
+  if (it.category === 'coffee' && coffees.some((c) => c.slug === slug)) {
+    const grind = grindOptions.find((g) => g.value === raw.grind)
+    if (grind) {
+      out.grind = grind.label
+      // El método sólo importa si lo molemos nosotros.
+      const prep = grind.value === 'ground' ? prepOptions.find((p) => p.value === raw.prep) : undefined
+      if (prep) out.prep = prep.label
+    }
+  } else if (it.category === 'merch') {
+    const product = merch.find((m) => m.slug === slug)
+    if (product) {
+      const size = product.sizes?.find((s) => s === raw.size)
+      if (size) out.size = size
+      const color = product.colors?.find((c) => c.name === raw.color)
+      if (color) out.color = color.name
+    }
+  }
+  return out
 }
 
 function sanitizeAddr(a: Addr): Addr {
@@ -143,9 +174,18 @@ export const handler: Handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'invalid_json' }) }
   }
 
-  const { items, email, billing, shipping, returnBase, distanceMiles } = payload
+  const { items, email, billing, shipping, returnBase } = payload
   if (!Array.isArray(items) || items.length === 0) {
     return { statusCode: 400, body: JSON.stringify({ error: 'empty_cart' }) }
+  }
+  if (!items.every(isValidItem)) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({
+        error: 'invalid_items',
+        message: 'Each cart item needs a product slug and a quantity greater than zero.',
+      }),
+    }
   }
   if (!EMAIL_RX.test((email || '').trim())) {
     return { statusCode: 400, body: JSON.stringify({ error: 'invalid_email' }) }
@@ -161,7 +201,7 @@ export const handler: Handler = async (event) => {
     (s, it) => s + Math.max(1, Math.min(50, Math.floor(it.qty))),
     0,
   )
-  const ship = calcShipping(cleanShipping.postcode, cleanShipping.country, totalQty, distanceMiles)
+  const ship = calcShipping(cleanShipping.postcode, cleanShipping.state, cleanShipping.country, totalQty)
   if (!ship) {
     return { statusCode: 400, body: JSON.stringify({ error: 'shipping_unavailable_country' }) }
   }
@@ -171,10 +211,16 @@ export const handler: Handler = async (event) => {
   const createOrderUrl = `${pluginBase}/create-order`
 
   const wpPayload = {
-    items: items.map((it) => ({
-      slug: (it.slug || '').trim().toLowerCase(),
-      qty: Math.max(1, Math.min(50, Math.floor(it.qty))),
-    })),
+    // Una entrada por línea del carrito: mismo café con distinta molienda =
+    // dos items separados en el pedido (el plugin hace un add_product c/u).
+    items: items.map((it) => {
+      const options = cleanOptions(it)
+      return {
+        slug: (it.slug || '').trim().toLowerCase(),
+        qty: Math.max(1, Math.min(50, Math.floor(it.qty))),
+        ...(Object.keys(options).length ? { options } : {}),
+      }
+    }),
     email: email.trim().toLowerCase(),
     billing: { ...cleanBilling, phone: cleanBilling.phone || '' },
     shipping: cleanShipping,

@@ -43,6 +43,7 @@ export default function CoffeeProduct() {
       category: 'coffee',
       name: product.name,
       variant: variantLabel,
+      options: grind === 'ground' ? { grind, prep } : { grind },
       img: product.img,
       unitPrice: product.price,
     }, qty)

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: High Octane Integrations
  * Description: (1) Waitlist REST → MailPoet. (2) Checkout REST — crea órdenes WC usando la PHP API (evita el bloqueo de wc/v3 REST desde Netlify) y opcionalmente un PaymentIntent de WooPayments para checkout inline. (3) Filter que redirige el thank-you a Netlify.
- * Version:     1.5.6
+ * Version:     1.5.7
  * Author:      High Octane Coffee
  * License:     GPL-2.0-or-later
  */
@@ -486,6 +486,31 @@ function hoc_waitlist_subscribe(WP_REST_Request $request) {
  *  Frontend → Netlify → aquí. Usa la PHP API de WC internamente,
  *  bypassing el bloqueo de wc/v3 desde Netlify.
  * ============================================================ */
+
+/**
+ * v1.5.7 — Opciones de la línea (molienda, método, talla, color).
+ * Netlify ya las validó contra el catálogo y manda etiquetas legibles;
+ * aquí sólo aceptamos las llaves conocidas y las convertimos en
+ * [etiqueta visible => valor]. Sin "_" al inicio → WooCommerce las
+ * muestra en el pedido del admin y en los correos.
+ */
+function hoc_item_option_meta($raw) {
+    if (!is_array($raw)) return [];
+    $labels = [
+        'grind' => 'Grind',
+        'prep'  => 'Brew method',
+        'size'  => 'Size',
+        'color' => 'Color',
+    ];
+    $out = [];
+    foreach ($labels as $key => $label) {
+        if (!isset($raw[$key]) || !is_scalar($raw[$key])) continue;
+        $value = mb_substr(sanitize_text_field((string) $raw[$key]), 0, 60);
+        if ($value !== '') $out[$label] = $value;
+    }
+    return $out;
+}
+
 function hoc_create_order(WP_REST_Request $request) {
     if (!hoc_verify_secret($request)) {
         return new WP_REST_Response(['error' => 'forbidden'], 403);
@@ -527,7 +552,22 @@ function hoc_create_order(WP_REST_Request $request) {
             $product = wc_get_product($post->ID);
             if (!$product) throw new Exception("cannot load product: $slug");
 
-            $order->add_product($product, $qty);
+            // Un item por línea del carrito: el mismo café con otra molienda
+            // queda como item aparte, cada uno con sus opciones.
+            $item_id = $order->add_product($product, $qty);
+
+            // v1.5.7 — opciones como meta visible del item. Pedidos sin
+            // `options` (checkout viejo) siguen entrando igual que antes.
+            $meta = hoc_item_option_meta($it['options'] ?? null);
+            if ($item_id && $meta) {
+                $item = $order->get_item($item_id, false);
+                if ($item) {
+                    foreach ($meta as $label => $value) {
+                        $item->add_meta_data($label, $value, true);
+                    }
+                    $item->save();
+                }
+            }
         }
 
         $order->set_billing_first_name(sanitize_text_field($billing_in['first_name'] ?? ''));

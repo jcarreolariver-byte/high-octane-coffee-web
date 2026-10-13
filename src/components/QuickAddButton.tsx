@@ -24,6 +24,7 @@ export default function QuickAddButton({ product }: { product: CoffeeProduct }) 
         category: 'coffee',
         name: product.name,
         variant: '12oz · Whole Bean',
+        options: { grind: 'whole-bean' },
         img: product.img,
         unitPrice: product.price,
       },

@@ -6,4 +6,4 @@ Disallow: /order/
 Disallow: /api/
 Disallow: /preview/
 
-Sitemap: https://highoctainenc.netlify.app/sitemap.xml
+Sitemap: https://highoctaneco.com/sitemap.xml

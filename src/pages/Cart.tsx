@@ -2,11 +2,15 @@ import { Link } from 'react-router-dom'
 import { Minus, Plus, Trash2, ArrowRight } from 'lucide-react'
 import { Reveal, Banner, StarRule } from '@/components/ui'
 import { formatUSD, useCart } from '@/lib/cart'
+import { LOCAL_POSTCODES } from '@/lib/shipping'
+
+// Sale de la misma lista que usa el server: si JC agrega un ZIP, el texto cambia solo.
+const LOCAL_ZIPS = [...LOCAL_POSTCODES].sort().join(', ')
 
 export default function Cart() {
   const { lines, subtotal, setQty, remove, count, hasHydrated } = useCart()
-  const shipping = subtotal > 0 && subtotal < 50 ? 6.95 : 0
-  const total = subtotal + shipping
+  // Sin promesas de envío aquí: el costo real (gratis local por ZIP o USPS
+  // Flat Rate) se calcula en el checkout con la dirección — src/lib/shipping.ts.
 
   return (
     <main className="grain relative min-h-screen bg-white-cool pb-24 pt-24 text-ink md:pt-28">
@@ -128,28 +132,21 @@ export default function Cart() {
 
                 <div className="space-y-2 text-base">
                   <div className="flex justify-between">
-                    <span className="text-ink/70">Subtotal</span>
-                    <span className="font-display">{formatUSD(subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between">
                     <span className="text-ink/70">Shipping</span>
-                    <span className="font-display">
-                      {subtotal >= 50 ? 'Free' : formatUSD(shipping)}
-                    </span>
+                    <span className="text-ink/70">At checkout</span>
                   </div>
                   <div className="border-t-2 border-dashed border-ink/15 pt-3">
                     <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-[0.78rem] uppercase tracking-[0.16em]">Total</span>
-                      <span className="font-display text-2xl text-green">{formatUSD(total)}</span>
+                      <span className="font-mono text-[0.78rem] uppercase tracking-[0.16em]">Subtotal</span>
+                      <span className="font-display text-2xl text-green">{formatUSD(subtotal)}</span>
                     </div>
                   </div>
                 </div>
 
-                {subtotal < 50 && (
-                  <p className="font-mono mt-3 text-[0.62rem] uppercase tracking-[0.12em] text-ink/50">
-                    Add {formatUSD(50 - subtotal)} for free shipping
-                  </p>
-                )}
+                <p className="mt-4 text-sm leading-relaxed text-ink/60">
+                  Free local delivery to Monroe-area ZIP codes ({LOCAL_ZIPS}). Everywhere else
+                  in the US ships by USPS, calculated at checkout.
+                </p>
 
                 <Link
                   to="/checkout"
@@ -159,7 +156,7 @@ export default function Cart() {
                 </Link>
 
                 <div className="font-mono mt-4 text-center text-[0.6rem] uppercase tracking-[0.14em] text-ink/45">
-                  Apple Pay · Google Pay · Card
+                  Secure card payment
                 </div>
               </aside>
             </Reveal>

@@ -45,6 +45,10 @@ export default function MerchProduct() {
       category: 'merch',
       name: product.name,
       variant: variantBits,
+      options: {
+        ...(size ? { size } : {}),
+        ...(color ? { color } : {}),
+      },
       img: product.img,
       unitPrice: product.price,
     }, qty)

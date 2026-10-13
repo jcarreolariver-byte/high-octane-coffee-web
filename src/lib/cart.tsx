@@ -1,14 +1,40 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
+/**
+ * Opciones que eligió el cliente, en valores del catálogo (no etiquetas):
+ * café → grind ('whole-bean' | 'ground') + prep (sólo si es 'ground');
+ * merch → size ('M') + color ('Racing Green'). Viajan al pedido de WC;
+ * el server (create-order) las valida contra src/lib/catalog.ts.
+ */
+export type LineOptions = { grind?: string; prep?: string; size?: string; color?: string }
+
 export type CartLine = {
   id: string // stable per variant combo
   productSlug: string
   category: 'coffee' | 'merch'
   name: string
   variant: string // human-readable ("Whole Bean · Pour Over" / "M · Racing Green")
+  options?: LineOptions // opcional: carritos guardados antes de este campo no lo traen
   img: string
   unitPrice: number
   qty: number
+}
+
+/**
+ * Opciones de una línea para mandar al checkout. Si la línea viene de un
+ * carrito guardado antes de que existiera `options` (localStorage), las
+ * reconstruimos desde el id, que ya codificaba la variante:
+ *   coffee:<slug>:<grind>[:<prep>]   ·   merch:<slug>:<size|os>:<color|std>
+ * Valores raros no importan: el server descarta lo que no esté en el catálogo.
+ */
+export function lineOptions(line: CartLine): LineOptions {
+  if (line.options) return line.options
+  const [, , a, b] = (line.id || '').split(':')
+  if (line.category === 'coffee') return a === 'ground' ? { grind: a, prep: b } : a ? { grind: a } : {}
+  return {
+    ...(a && a !== 'os' ? { size: a } : {}),
+    ...(b && b !== 'std' ? { color: b } : {}),
+  }
 }
 
 type CartCtx = {

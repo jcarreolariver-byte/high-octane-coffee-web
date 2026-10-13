@@ -4,7 +4,7 @@ import { ChevronLeft } from 'lucide-react'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import type { StripeElementsOptions } from '@stripe/stripe-js'
 import { Reveal, Banner, StarRule } from '@/components/ui'
-import { formatUSD, useCart } from '@/lib/cart'
+import { formatUSD, lineOptions, useCart } from '@/lib/cart'
 import { quoteShipping } from '@/lib/shipping'
 import { getStripe } from '@/lib/stripe'
 import { loadGoogleMaps, isGoogleMapsAvailable, MONROE_NC, haversineMiles, pickComponent } from '@/lib/google-maps'
@@ -105,8 +105,8 @@ function CheckoutInner() {
 
   const totalQty = useMemo(() => lines.reduce((s, l) => s + l.qty, 0), [lines])
   const ship = useMemo(
-    () => quoteShipping(postcode, 'US', totalQty, distanceMiles),
-    [postcode, totalQty, distanceMiles],
+    () => quoteShipping(postcode, 'US', totalQty, distanceMiles, state),
+    [postcode, totalQty, distanceMiles, state],
   )
 
   // Google Places Autocomplete — attach al input de Street Address.
@@ -220,7 +220,8 @@ function CheckoutInner() {
 
     // 2) Creamos la orden en WC
     const orderPayload = {
-      items: lines.map((l) => ({ slug: l.productSlug, category: l.category, qty: l.qty })),
+      // options = molienda/método o talla/color — el dueño las ve en el pedido.
+      items: lines.map((l) => ({ slug: l.productSlug, category: l.category, qty: l.qty, options: lineOptions(l) })),
       email: email.trim(),
       billing: {
         first_name: firstName.trim(),
@@ -234,7 +235,8 @@ function CheckoutInner() {
         phone: phone.trim(),
       },
       returnBase: window.location.origin,
-      distanceMiles, // opcional — Google Places → Haversine
+      // distanceMiles ya NO se manda: el envío gratis lo decide el server por
+      // ZIP + estado. La distancia sólo decora la etiqueta en esta pantalla.
     }
 
     let orderData: { order_id: number; order_key: string; payment_url: string }
@@ -272,12 +274,22 @@ function CheckoutInner() {
 
     // 4) Confirmamos con Stripe. redirect:'if_required' → sólo redirige si 3DS.
     const returnUrl = `${window.location.origin}/order/success/${orderData.order_id}?key=${encodeURIComponent(orderData.order_key)}`
-    const { error: confirmErr, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      clientSecret,
-      confirmParams: { return_url: returnUrl },
-      redirect: 'if_required',
-    })
+    // Si Stripe lanza (red caída, script bloqueado…) liberamos el botón en vez
+    // de dejarlo pegado en "Processing Payment…".
+    let result
+    try {
+      result = await stripe.confirmPayment({
+        elements,
+        clientSecret,
+        confirmParams: { return_url: returnUrl },
+        redirect: 'if_required',
+      })
+    } catch {
+      setError('We could not confirm your payment. Check your connection and try again.')
+      setSubmitting(false)
+      return
+    }
+    const { error: confirmErr, paymentIntent } = result
 
     if (confirmErr) {
       setError(confirmErr.message || 'Payment failed. Try another card.')

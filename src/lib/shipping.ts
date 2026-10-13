@@ -2,7 +2,19 @@
 // mostrar preview de shipping en el checkout sin round-trip. El server
 // re-calcula al crear la orden — cliente no puede tramposear.
 
-const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28174'])
+// ── Envío local GRATIS ──────────────────────────────────────────────────
+// ÚNICA lista: aquí se edita. La importa también create-order.ts, que es la
+// autoridad (el server ya no confía en la distancia que manda el navegador).
+// ZIPs del café en Monroe, NC (~10 millas). Agregar/quitar uno = editar esta
+// línea + desplegar. 28112 = el ZIP del propio café (114 Lancaster Ave).
+export const LOCAL_POSTCODES = new Set(['28079', '28110', '28111', '28112', '28174'])
+export const LOCAL_STATE = 'NC'
+
+/** ¿El envío cae en la zona local gratis? Por ZIP (5 dígitos) + estado NC. */
+export function isLocalZip(postcode: string, state: string): boolean {
+  const pc = (postcode || '').trim().split('-')[0]
+  return (state || '').trim().toUpperCase() === LOCAL_STATE && LOCAL_POSTCODES.has(pc)
+}
 
 // USPS Flat Rate Boxes. Capacidad en bolsas de café de 12oz, precio unitario.
 // El cliente empaca óptimamente: primero Larges completas, luego la caja
@@ -64,6 +76,7 @@ export function quoteShipping(
   country = 'US',
   totalQty = 1,
   distanceMiles?: number,
+  state = '',
 ): ShippingQuote {
   const pc = (postcode || '').trim().split('-')[0]
   const cc = (country || '').trim().toUpperCase()
@@ -73,18 +86,19 @@ export function quoteShipping(
   if (!pc || pc.length < 5) {
     return { available: false, reason: 'Enter a valid US ZIP code.' }
   }
-  // Preferimos distancia real (viene de Google Places → Haversine) cuando
-  // está disponible. Si no, caemos a la lista de postcodes locales conocidos.
-  if (typeof distanceMiles === 'number' && distanceMiles <= 10) {
+  // Gratis sólo si el ZIP está en la lista local (igual que el server). La
+  // distancia de Google Places, si la hay, sólo adorna la etiqueta: nunca
+  // decide, para que el total que ve el cliente sea el mismo que se cobra.
+  if (isLocalZip(pc, state)) {
     return {
       available: true,
       free: true,
       cost: 0,
-      label: `Free Local Delivery (${distanceMiles.toFixed(1)} mi from Monroe)`,
+      label:
+        typeof distanceMiles === 'number'
+          ? `Free Local Delivery (${distanceMiles.toFixed(1)} mi from Monroe)`
+          : 'Free Local Shipping (Monroe area)',
     }
-  }
-  if (typeof distanceMiles !== 'number' && LOCAL_POSTCODES.has(pc)) {
-    return { available: true, free: true, cost: 0, label: 'Free Local Shipping (Monroe area)' }
   }
   const { boxes, cost } = packBoxes(totalQty)
   return { available: true, free: false, cost, label: boxLabel(boxes) }

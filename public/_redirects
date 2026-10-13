@@ -44,8 +44,10 @@
 /product-category/coffee/*    /coffee                        301!
 /product-category/merch/*     /merch                         301!
 /product-category/*           /coffee                        301!
-/cart/                        /cart                          301!
-/checkout/                    /checkout                      301!
+# OJO: nada de reglas "/x/ → /x". Netlify ignora la barra final al
+# emparejar, así que /cart/ → /cart también atrapa /cart y se redirige a sí
+# misma en bucle (pasó en producción). /cart/ y /checkout/ ya caen solos en
+# el SPA fallback de abajo y React Router los resuelve igual que sin barra.
 /my-account/*                 /                              301!
 /home/                        /                              301!
 /high-octane-qr-social-media/ /                              301!

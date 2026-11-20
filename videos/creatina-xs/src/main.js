@@ -158,6 +158,14 @@ await new Promise((resolve) => {
   };
   img.src = '../assets/packshot.png?v=' + Date.now();
 });
+// Foto lifestyle oficial (opcional): se usa en el CTA, sin editar, dentro de un marco.
+let lifestyleEl = null;
+await new Promise((resolve) => {
+  const img = new Image();
+  img.onload = () => { lifestyleEl = el('div', 'photo', stage); lifestyleEl.appendChild(img); resolve(); };
+  img.onerror = () => resolve();
+  img.src = '../assets/lifestyle.png?v=' + Date.now();
+});
 
 // ───────────────────────── construcción de escenas ─────────────────────────
 await document.fonts.load('400 100px Anton');
@@ -284,12 +292,13 @@ S.electro = buildIngredient('electro', C.electro, 'ice');
 {
   const r = scene('payoff');
   const title = txt(r, S.hero.title.innerHTML, 'anton', 170);
-  const badges = C.payoff.badges.map((b) => txt(r, `<span class="big">${b.big}</span><span class="small">${b.small}</span>`, 'badge ' + b.color, 30));
+  const badges = C.payoff.badges.map((b) => txt(r, `<span class="big">${b.big}</span><span class="small">${b.small}</span>`, 'badge sm ' + b.color, 30));
   const pill = txt(r, C.payoff.pill, 'pill', 42);
   r.style.display = 'block'; fit(title, 900, 180);
   place(title, 540, 445);
-  place(badges[0], 250, 700); place(badges[1], 835, 930); place(badges[2], 250, 1150);
-  place(pill, 540, 1395);
+  { const ws = badges.map((b) => b.offsetWidth), gap = 16, tot = ws.reduce((a, b) => a + b, 0) + gap * 2; let x = 540 - tot / 2;
+    badges.forEach((b, i) => { place(b, x + ws[i] / 2, 1228); x += ws[i] + gap; }); }
+  place(pill, 540, 1388);
   r.style.display = 'none';
   S.payoff = { r, title, badges, pill };
 }
@@ -359,9 +368,11 @@ function drawBackground(t, acc) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
   // rayos de luz (producto)
-  const rayAmt = productVis(t) * (inScene(t, 'hero') || inScene(t, 'payoff') ? 1 : 0.5);
+  const lsS = lifestyleState(t);
+  const useLs = lsS.op > productVis(t);
+  const rayAmt = useLs ? lsS.op * 0.7 : productVis(t) * (inScene(t, 'hero') || inScene(t, 'payoff') ? 1 : 0.5);
   if (rayAmt > 0.01) {
-    const ps = productState(t);
+    const ps = useLs ? { x: 540, y: lsS.y, s: 0.7 } : productState(t);
     ctx.save(); ctx.translate(ps.x, ps.y); ctx.rotate(t * 0.18); ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 14; i++) {
       const a0 = (i / 14) * Math.PI * 2, w = 0.07 + 0.05 * Math.sin(i * 3.1);
@@ -371,7 +382,8 @@ function drawBackground(t, acc) {
     }
     ctx.restore();
     // sombra/luz de piso
-    const fg = ctx.createRadialGradient(ps.x, ps.y + 420 * ps.s, 0, ps.x, ps.y + 420 * ps.s, 380 * ps.s);
+    const fy = ps.y + (productMode === 'alpha' ? 300 : 420) * ps.s;
+    const fg = ctx.createRadialGradient(ps.x, fy, 0, ps.x, fy, 380 * ps.s);
     fg.addColorStop(0, rgba(acc, 0.32 * rayAmt)); fg.addColorStop(1, rgba(acc, 0));
     ctx.save(); ctx.translate(0, 0); ctx.scale(1, 1); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
@@ -464,17 +476,39 @@ function productState(t) {
     st.y -= xq * 900; st.blur += xq * 22; st.op *= 1 - xq;
   } else if (t >= P0 && t < END) {
     const p = seg(t, P0, P0 + 0.32), q = E.outExpo(p);
-    st.s = base * lerp(1.7, 1, q); st.op = clamp(p * 6); st.blur = (1 - q) * 18;
-    st.y = 905 + Math.sin((t - P0) * 2.2) * 8;
+    const ps0 = productMode === 'alpha' ? 0.9 : 1;
+    st.s = base * ps0 * lerp(1.7, 1, q); st.op = clamp(p * 6); st.blur = (1 - q) * 18;
+    st.y = (productMode === 'alpha' ? 842 : 905) + Math.sin((t - P0) * 2.2) * 8;
     if (t >= CT0) {
       const c = E.outExpo(seg(t, CT0, CT0 + 0.55));
       st.y = lerp(st.y, 560, c); st.s *= lerp(1, 0.6, c);
+      if (lifestyleEl) { const f2 = E.inCubic(seg(t, CT0, CT0 + 0.28)); st.op *= 1 - f2; st.blur += f2 * 10; }
     }
     const f = seg(t, END - 0.25, END); st.op *= 1 - f;
   }
   return st;
 }
 function productVis(t) { return productState(t).op; }
+function lifestyleState(t) {
+  const st = { y: 572, s: 1, r: 0, op: 0 };
+  if (!lifestyleEl || t < SCN.cta.t0) return st;
+  const t0 = SCN.cta.t0 + 0.1, p = seg(t, t0, t0 + 0.5);
+  st.s = p <= 0 ? 0.5 : lerp(0.5, 1, E.outBack(p, 1.5));
+  st.r = lerp(9, -3, E.outExpo(p)) + Math.sin(t * 1.1) * 1.2;
+  st.y = 572 + Math.sin(t * 1.6) * 6 + (1 - E.outExpo(p)) * 60;
+  st.op = clamp(p * 4) * (1 - seg(t, DUR - 0.25, DUR));
+  st.s *= 1 + sumDecay([B(cue.finalHit)], t, 7) * 0.05;
+  return st;
+}
+function updLifestyle(t) {
+  if (!lifestyleEl) return;
+  const st = lifestyleState(t);
+  if (st.op <= 0.002) { lifestyleEl.style.display = 'none'; return; }
+  lifestyleEl.style.display = 'block';
+  lifestyleEl.style.top = st.y + 'px';
+  lifestyleEl.style.transform = `translate(-50%,-50%) rotate(${st.r.toFixed(2)}deg) scale(${st.s.toFixed(4)})`;
+  lifestyleEl.style.opacity = st.op.toFixed(3);
+}
 
 // ───────────────────────── overlays: "+" wipes ─────────────────────────
 const plusWipes = [
@@ -668,10 +702,10 @@ window.renderFrame = (t) => {
   updHook(t); updTriple(t); updHero(t); updRehook(t);
   updIngredient('creatine', t); updIngredient('hmb', t); updIngredient('electro', t);
   updClaim(t); updList(t); updPayoff(t); updCta(t);
-  updProduct(t); updHud(t);
+  updProduct(t); updLifestyle(t); updHud(t);
   drawOver(t); drawFx(t, frame); camera(t);
 };
-window.__meta = { duration: DUR, fps: TL.fps, frames: Math.round(DUR * TL.fps), productMode };
+window.__meta = { duration: DUR, fps: TL.fps, frames: Math.round(DUR * TL.fps), productMode, lifestyle: !!lifestyleEl };
 
 // Vista previa en navegador (sin ?render): reproduce en bucle con el audio si existe.
 const qs = new URLSearchParams(location.search);

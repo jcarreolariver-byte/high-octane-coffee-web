@@ -39,7 +39,7 @@ async function openPage() {
 
 const probe = await openPage();
 const meta = await probe.evaluate(() => window.__meta);
-console.log(`duración ${meta.duration.toFixed(2)} s · ${meta.frames} frames · producto: ${meta.productMode}`);
+console.log(`duración ${meta.duration.toFixed(2)} s · ${meta.frames} frames · producto: ${meta.productMode} · lifestyle: ${meta.lifestyle}`);
 
 if (args.stills) {
   const dir = path.join(OUT, 'stills'); fs.mkdirSync(dir, { recursive: true });

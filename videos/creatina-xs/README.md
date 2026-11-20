@@ -8,8 +8,8 @@ No usa personas, música con licencia de terceros ni imágenes de producto cread
 
 | Archivo | Uso |
 |---|---|
-| `creatina-xs-final.mp4` | Video final: música de Higgsfield (ElevenLabs Music v2.5) editada a la imagen + diseño sonoro (−14 LUFS, estándar de redes). |
-| `creatina-xs-sin-musica.mp4` | Mismo video, solo con efectos de sonido. Sirve para ponerle una pista de **Amway Signature Tracks** en el editor de la app. |
+| `creatina-xs-final.mp4` | Video final: voz en off (Marisol) + música de Higgsfield editada a la imagen + diseño sonoro (−14 LUFS, estándar de redes). |
+| `creatina-xs-sin-musica.mp4` | Mismo video con **voz + efectos, sin música**. Sirve para ponerle una pista de **Amway Signature Tracks** en el editor de la app. |
 | `portada.jpg` | Portada con el hook ("ESTO NO ES SOLO CREATINA."). |
 | `portada-producto.jpg` | Portada alternativa con el producto y el nombre: mejor para la cuadrícula del perfil. |
 | `caption.txt` | Texto de la publicación con divulgación, CTA, nota FDA y aviso de IA. |
@@ -28,6 +28,14 @@ No usa personas, música con licencia de terceros ni imágenes de producto cread
 La pista original trae un intro largo y un solo drop a los 13.8 s. `assemble_hf.py` la corta en límites de beat (misma posición dentro del compás)
 para que su drop caiga en el hook, en el drop 1 y en el drop 2. También agrega el tape-stop, el break filtrado, el stutter, el silencio antes del drop 2 y un EQ para celulares.
 La versión sintetizada 100% por código queda como `out/mix_synth.wav`.
+
+## Voz en off
+
+- **Voz fija de la serie:** Marisol (`text2speech_v2`, motor ElevenLabs en Higgsfield, `voice_id` en `src/vo.json`). Úsala en todos los videos para que tu contenido tenga una identidad sonora reconocible.
+- **Guion:** `src/vo.json`, 11 frases. Cada una está anclada a un beat y tiene un límite de fin. `tts` es lo que se envía a la voz: así se escribe la pronunciación, como "Creatina plus, equis ese" o "hache eme be".
+- **Regla de oro (DCS VII.B.1.f):** la voz de IA habla como **narrador en 3ª persona**, nunca como tú ni como un cliente ("yo la uso", "mi tienda"). El "VISITA MI TIENDA" se queda como texto en pantalla.
+- **Mezcla automática** (`audio/assemble_hf.py`): recorta silencios y acelera hasta 1.3× (sin cambiar el tono) si una frase no cabe. Mientras habla la voz, baja la música −10 dB y los efectos −6 dB, para que la voz quede ≈ +8.5 dB por encima.
+- **Cambiar una frase:** edita su `tts`, genérala en Higgsfield con la misma voz, guárdala como `voz/lineas/NN.mp3` y corre `npm run audio && npm run render`.
 
 ## Estructura y hooks
 
@@ -74,7 +82,8 @@ Para ver una vista previa en el navegador, sirve la carpeta con `npx serve .` y 
 - [x] **CTA permitido**: "Visita mi tienda / link en mi bio" (MyShop). (II)(B)(2)(a)
 - [x] Nota **FDA (†)** junto a las afirmaciones de estructura/función y en el cierre.
 - [x] **Sin personas generadas con IA**, sin imágenes de producto creadas o alteradas con IA, sin imitar la identidad visual de Amway. (VII)(B)(1)(f), ejemplos VII.C.2
-- [x] **Aviso de IA** visible: "Video creado con ayuda de IA (fondos y música generados con IA)", en pantalla y en el caption. (VII)(B)(3)(d)
+- [x] **Aviso de IA** visible: "Video creado con ayuda de IA (fondos, música y voz generados con IA)", en pantalla y en el caption. (VII)(B)(3)(d)
+- [x] **Voz de IA como narrador en 3ª persona** con frases aprobadas. No clona voces ni representa al IBO ni a clientes. (VII)(B)(1)(d)(f)
 - [x] **Fondos generados con IA sin personas, manos, textos legibles ni producto**: no representan clientes, usuarios ni IBO, ni imitan imágenes de Amway. (VII)(B)(1)(f)
 - [x] **Música generada para ti** en Higgsfield (ElevenLabs Music), no es una canción comercial de terceros. Revisa que tu plan de Higgsfield incluya uso comercial. Alternativa 100% segura: la versión sin música + Signature Tracks. (VIII)(B)(1)(c), (VIII)(B)(2)(e)
 - [x] Sin antes/después, sin demostraciones de uso, sin productos ni marcas de terceros, sin testimonios. (II)(B)(1)(k)(l)

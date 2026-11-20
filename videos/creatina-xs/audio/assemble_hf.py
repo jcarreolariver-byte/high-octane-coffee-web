@@ -107,7 +107,7 @@ for k, ln in enumerate(VO["lines"], start=1):
     x = signal.sosfilt(signal.butter(2, 95, "high", fs=SR, output="sos"), x)
     x = x + 0.35 * signal.sosfiltfilt(signal.butter(2, [2500, 5500], "band", fs=SR, output="sos"), x)
     env_ = np.sqrt(signal.sosfiltfilt(signal.butter(1, 12, "low", fs=SR, output="sos"), x ** 2).clip(1e-12))
-    g_ = np.minimum(1, (0.25 / np.maximum(env_, 1e-6)) ** 0.5); x = x * g_
+    g_ = np.minimum(1.6, (0.2 / np.maximum(env_, 1e-6)) ** 0.65); x = x * g_  # nivelador: voz pareja y presente
     x = x / (np.abs(x).max() + 1e-9) * 0.9
     i = I(ln["beat"]); n_ = min(len(x), N - i)
     vo[:, i:i + n_] += x[:n_]; vo_env[i:i + n_] = np.maximum(vo_env[i:i + n_], 1.0)
@@ -117,11 +117,18 @@ if vo_report:
     sm = np.zeros(N); acc_ = 0.0
     for i in range(N):
         acc_ += (a_ if vo_env[i] > acc_ else r_) * (vo_env[i] - acc_); sm[i] = acc_
-    duck = duck * (1 - 0.62 * sm)          # música −8 dB bajo la voz
-    sfx = sfx * (1 - 0.35 * sm)            # SFX −4 dB bajo la voz
+    duck = duck * (1 - 0.68 * sm)          # música −10 dB bajo la voz
+    sfx = sfx * (1 - 0.5 * sm)             # SFX −6 dB bajo la voz
     for k, d_, w_, t_, o_ in vo_report:
         print(f"  voz {k:02d}: {d_:.2f}s en ventana {w_:.2f}s → x{t_:.2f}" + (f"  ⚠ se pasa {o_:.2f}s" if o_ > 0.05 else ""))
-mix = music * duck + sfx * 0.55 + vo * (0.95 if vo_report else 0)
+mix = music * duck + sfx * 0.55 + vo * (1.0 if vo_report else 0)
+if vo_report:
+    bed = music * duck + sfx * 0.55; m_ = vo_env > 0
+    r_db = 20 * np.log10(np.sqrt(((vo[:, m_] * 1.0) ** 2).mean()) / np.sqrt((bed[:, m_] ** 2).mean()))
+    ends = []
+    for k, ln in enumerate(VO["lines"], start=1): pass
+    print(f"  voz sobre música+SFX mientras habla: {r_db:+.1f} dB (objetivo ≥ +6 dB)")
+    wavfile.write(os.path.join(OUT, "vo.wav"), SR, (np.clip(vo.T * 1.0, -1, 1) * 32767).astype(np.int16))
 mix = signal.sosfilt(signal.butter(2, 30, "high", fs=SR, output="sos"), mix, axis=1)
 mix = np.tanh(1.2 * mix) / np.tanh(1.2)
 fade = np.ones(N); nf = int(0.25 * SR); fade[-nf:] = np.linspace(1, 0, nf) ** 1.5; mix *= fade
@@ -137,3 +144,15 @@ af = (f"loudnorm=I=-14:TP=-1.0:LRA=11:measured_I={m['input_i']}:measured_TP={m['
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", af, "-ar", str(SR), os.path.join(OUT, "mix.wav")], check=True)
 os.remove(tmp)
 print("✔ out/mix.wav (música Higgsfield editada a la imagen + SFX" + (" + voz" if vo_report else "") + ")")
+# versión sin música (voz + SFX) para usar con Amway Signature Tracks
+if vo_report:
+    nm = sfx * 0.55 + vo
+    nm = np.tanh(1.1 * nm) / np.tanh(1.1); nm *= fade; nm = nm / (np.abs(nm).max() + 1e-9) * 0.89
+    tmp2 = os.path.join(OUT, "_nm_raw.wav"); wavfile.write(tmp2, SR, (np.clip(nm.T, -1, 1) * 32767).astype(np.int16))
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp2, "-af", "loudnorm=I=-16:TP=-1.0:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
+    m = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
+    af = (f"loudnorm=I=-16:TP=-1.0:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
+          f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp2, "-af", af, "-ar", str(SR), os.path.join(OUT, "mix_sfx_only.wav")], check=True)
+    os.remove(tmp2); print("✔ out/mix_sfx_only.wav (voz + SFX, sin música)")
+

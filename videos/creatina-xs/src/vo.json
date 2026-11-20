@@ -1,0 +1,17 @@
+{
+  "_doc": "Guion de voz en off (narrador en 3ª persona, nunca habla como el IBO ni como cliente — DCS VII.B.1.f). Solo frases aprobadas o factuales. 'beat' = inicio a 140 BPM; 'until' = beat máximo de fin (se acelera hasta 1.3x sin cambiar el tono si no cabe). 'tts' es lo que se envía a la voz (pronunciación); 'text' es la versión escrita.",
+  "voice": { "model": "text2speech_v2", "variant": "elevenlabs", "voice_type": "preset", "voice_id": "" },
+  "lines": [
+    { "beat": 0.1,  "until": 4.4,  "text": "Esto no es solo creatina.", "tts": "Esto no es solo creatina." },
+    { "beat": 4.5,  "until": 8.2,  "text": "Fórmula de triple acción.", "tts": "Fórmula de triple acción." },
+    { "beat": 8.4,  "until": 13.6, "text": "¡Creatina+ XS™!", "tts": "¡Creatina plus, equis ese!" },
+    { "beat": 14.1, "until": 16.4, "text": "Mira lo que trae.", "tts": "Mira lo que trae." },
+    { "beat": 16.5, "until": 21.9, "text": "Cinco gramos de monohidrato de creatina.", "tts": "Cinco gramos de monohidrato de creatina." },
+    { "beat": 22.4, "until": 27.9, "text": "Dos gramos de HMB de calcio.", "tts": "Dos gramos de hache eme be de calcio." },
+    { "beat": 28.4, "until": 33.9, "text": "Y una matriz de electrolitos.", "tts": "Y una matriz de electrolitos." },
+    { "beat": 34.3, "until": 46.6, "text": "Diseñado para impulsar tus entrenamientos, apoyar la recuperación muscular y mejorar tu rendimiento.", "tts": "Diseñado para impulsar tus entrenamientos, apoyar la recuperación muscular y mejorar tu rendimiento." },
+    { "beat": 47.0, "until": 51.6, "text": "Sin sabor y sin endulzar.", "tts": "Sin sabor y sin endulzar." },
+    { "beat": 53.0, "until": 57.6, "text": "¡Creatina+ XS™!", "tts": "¡Creatina plus, equis ese!" },
+    { "beat": 58.6, "until": 63.8, "text": "Encuéntrala en el link de la bio.", "tts": "Encuéntrala en el link de la bio." }
+  ]
+}

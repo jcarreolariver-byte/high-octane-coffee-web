@@ -86,7 +86,42 @@ duck = np.ones(N)
 for bt in TL["cues"]["impact"] + TL["cues"]["hit"]:
     i = I(bt); n_ = min(int(0.3 * SR), N - i)
     if n_ > 0: duck[i:i + n_] = np.minimum(duck[i:i + n_], 1 - 0.3 * np.exp(-np.arange(n_) / SR * 9))
-mix = music * duck + sfx * 0.55
+# ── voz en off (opcional): voz/lineas/NN.mp3 según src/vo.json ──
+VO = json.load(open(os.path.join(ROOT, "src", "vo.json")))
+vo = np.zeros((2, N)); vo_env = np.zeros(N); vo_report = []
+for k, ln in enumerate(VO["lines"], start=1):
+    f = os.path.join(ROOT, "voz", "lineas", f"{k:02d}.mp3")
+    if not os.path.exists(f): continue
+    # recorta silencios de inicio/fin y mide
+    raw_ = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-af",
+                           "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse",
+                           "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw_, dtype=np.float32).astype(np.float64)
+    dur = len(x) / SR; win = vt(ln["until"]) - vt(ln["beat"])
+    tempo = min(1.3, max(1.0, dur / win))
+    if tempo > 1.001:
+        p_ = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-af", f"atempo={tempo:.4f}",
+                             "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+        x = np.frombuffer(p_, dtype=np.float32).astype(np.float64)
+    # cadena de voz: paso-alto, presencia, compresión suave
+    x = signal.sosfilt(signal.butter(2, 95, "high", fs=SR, output="sos"), x)
+    x = x + 0.35 * signal.sosfiltfilt(signal.butter(2, [2500, 5500], "band", fs=SR, output="sos"), x)
+    env_ = np.sqrt(signal.sosfiltfilt(signal.butter(1, 12, "low", fs=SR, output="sos"), x ** 2).clip(1e-12))
+    g_ = np.minimum(1, (0.25 / np.maximum(env_, 1e-6)) ** 0.5); x = x * g_
+    x = x / (np.abs(x).max() + 1e-9) * 0.9
+    i = I(ln["beat"]); n_ = min(len(x), N - i)
+    vo[:, i:i + n_] += x[:n_]; vo_env[i:i + n_] = np.maximum(vo_env[i:i + n_], 1.0)
+    vo_report.append((k, round(dur, 2), round(win, 2), round(tempo, 2), round(len(x) / SR - win, 2)))
+if vo_report:
+    a_, r_ = 1 - np.exp(-1 / (0.04 * SR)), 1 - np.exp(-1 / (0.25 * SR))
+    sm = np.zeros(N); acc_ = 0.0
+    for i in range(N):
+        acc_ += (a_ if vo_env[i] > acc_ else r_) * (vo_env[i] - acc_); sm[i] = acc_
+    duck = duck * (1 - 0.62 * sm)          # música −8 dB bajo la voz
+    sfx = sfx * (1 - 0.35 * sm)            # SFX −4 dB bajo la voz
+    for k, d_, w_, t_, o_ in vo_report:
+        print(f"  voz {k:02d}: {d_:.2f}s en ventana {w_:.2f}s → x{t_:.2f}" + (f"  ⚠ se pasa {o_:.2f}s" if o_ > 0.05 else ""))
+mix = music * duck + sfx * 0.55 + vo * (0.95 if vo_report else 0)
 mix = signal.sosfilt(signal.butter(2, 30, "high", fs=SR, output="sos"), mix, axis=1)
 mix = np.tanh(1.2 * mix) / np.tanh(1.2)
 fade = np.ones(N); nf = int(0.25 * SR); fade[-nf:] = np.linspace(1, 0, nf) ** 1.5; mix *= fade
@@ -101,4 +136,4 @@ af = (f"loudnorm=I=-14:TP=-1.0:LRA=11:measured_I={m['input_i']}:measured_TP={m['
       f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", af, "-ar", str(SR), os.path.join(OUT, "mix.wav")], check=True)
 os.remove(tmp)
-print("✔ out/mix.wav (música Higgsfield editada a la imagen + SFX)")
+print("✔ out/mix.wav (música Higgsfield editada a la imagen + SFX" + (" + voz" if vo_report else "") + ")")

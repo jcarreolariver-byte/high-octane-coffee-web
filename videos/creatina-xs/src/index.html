@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Creatina+ XS™ — promo 9:16</title>
+<style>
+  @font-face { font-family: 'Anton'; font-weight: 400; src: url('../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Archivo'; font-weight: 500; src: url('../node_modules/@fontsource/archivo/files/archivo-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Archivo'; font-weight: 600; src: url('../node_modules/@fontsource/archivo/files/archivo-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Archivo'; font-weight: 700; src: url('../node_modules/@fontsource/archivo/files/archivo-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Archivo'; font-weight: 800; src: url('../node_modules/@fontsource/archivo/files/archivo-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Archivo'; font-weight: 900; src: url('../node_modules/@fontsource/archivo/files/archivo-latin-900-normal.woff2') format('woff2'); }
+
+  :root { --volt: #d4ff3a; --hot: #ff6e28; --ice: #46e1ff; --ink: #060607; --paper: #f5f7f2; }
+  html, body { margin: 0; padding: 0; background: #000; }
+  body.preview { display: grid; place-items: center; min-height: 100vh; }
+  body.preview #root { transform: scale(var(--pv, 0.45)); transform-origin: center; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  #world { position: absolute; inset: 0; transform-origin: 540px 960px; }
+  canvas { position: absolute; left: 0; top: 0; }
+  .layer { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; display: none; }
+
+  .t { position: absolute; left: 540px; top: 960px; white-space: nowrap; transform: translate(-50%, -50%); will-change: transform, opacity, filter; color: var(--paper); }
+  .anton { font-family: 'Anton', 'Inter Display', sans-serif; font-weight: 400; line-height: 0.92; letter-spacing: 1px; text-transform: uppercase; }
+  .arch { font-family: 'Archivo', 'Inter', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: 3px; }
+  .volt { color: var(--volt); } .hot { color: var(--hot); } .ice { color: var(--ice); }
+  .emoji { font-family: 'Noto Color Emoji', sans-serif; }
+
+  .chip { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: 1.5px; padding: 16px 28px 15px; border-radius: 999px;
+          border: 3px solid currentColor; background: rgba(6,6,7,0.62); backdrop-filter: blur(6px); line-height: 1; }
+  .chip b { font-weight: 900; margin-right: 10px; }
+  .chip span { color: var(--paper); }
+
+  .badge { font-family: 'Archivo', sans-serif; padding: 20px 30px 22px; border-radius: 30px; background: rgba(8,9,10,0.78); border: 3px solid currentColor;
+           box-shadow: 0 18px 50px rgba(0,0,0,0.55); text-align: left; line-height: 1; }
+  .badge .big { font-family: 'Anton', sans-serif; font-size: 96px; display: block; line-height: 0.95; }
+  .badge .small { font-weight: 800; font-size: 27px; letter-spacing: 2px; color: var(--paper); display: block; margin-top: 8px; }
+
+  .pill { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 42px; letter-spacing: 3px; color: #0a0b0c; background: var(--volt);
+          padding: 18px 40px 17px; border-radius: 999px; line-height: 1; }
+
+  .cta-btn { font-family: 'Anton', sans-serif; text-transform: uppercase; color: #0a0b0c; background: var(--volt); padding: 26px 64px 22px; border-radius: 999px; line-height: 1; letter-spacing: 1px; }
+
+  #product { position: absolute; left: 540px; top: 900px; transform: translate(-50%, -50%); display: none; will-change: transform, opacity, filter; }
+  #product img { display: block; max-width: 620px; max-height: 760px; }
+  #product.card { background: #fff; border-radius: 46px; padding: 36px; box-shadow: 0 40px 90px rgba(0,0,0,0.6), 0 0 0 4px rgba(212,255,58,0.85), 0 0 80px rgba(212,255,58,0.35); }
+  #product.card img { max-width: 560px; max-height: 700px; }
+  #product.emblem svg { display: block; filter: drop-shadow(0 0 50px rgba(212,255,58,0.55)) drop-shadow(0 40px 60px rgba(0,0,0,0.6)); }
+  #product.alpha img { filter: drop-shadow(0 40px 50px rgba(0,0,0,0.65)); }
+  #product.missing { width: 540px; height: 700px; border-radius: 46px; border: 5px dashed var(--volt); background: rgba(212,255,58,0.06);
+                     display: none; box-sizing: border-box; }
+  #product.missing .ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  #product.missing .plus { font-family: 'Anton', sans-serif; font-size: 260px; color: var(--volt); line-height: 0.8; }
+  #product.missing .lbl { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 32px; color: var(--paper); letter-spacing: 2px; margin-top: 18px; white-space: pre-line; line-height: 1.35; }
+
+  #tag { position: absolute; left: 64px; top: 238px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 38px; color: var(--paper);
+         padding: 12px 24px 12px 20px; border-radius: 999px; background: rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.22); line-height: 1; display: flex; align-items: center; gap: 12px; }
+  #tag i { width: 14px; height: 14px; border-radius: 50%; background: var(--volt); display: inline-block; box-shadow: 0 0 14px var(--volt); }
+
+  .foot { position: absolute; left: 540px; width: 900px; transform: translateX(-50%); text-align: center; font-family: 'Archivo', sans-serif; font-weight: 600;
+          font-size: 23px; line-height: 1.32; color: rgba(245,247,242,0.86); text-shadow: 0 2px 8px rgba(0,0,0,0.9); white-space: normal; }
+
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #grain { mix-blend-mode: overlay; opacity: 0.4; }
+</style>
+</head>
+<body>
+  <div id="root">
+    <div id="world">
+      <canvas id="bg" width="1080" height="1920"></canvas>
+      <div id="stage" class="layer">
+        <div id="product"></div>
+      </div>
+      <canvas id="over" width="1080" height="1920"></canvas>
+    </div>
+    <div id="hud" class="layer"></div>
+    <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+    <canvas id="fx" width="1080" height="1920"></canvas>
+    <div id="flash"></div>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

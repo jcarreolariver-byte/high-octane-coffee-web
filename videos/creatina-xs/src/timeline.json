@@ -1,0 +1,33 @@
+{
+  "_doc": "Línea de tiempo compartida por el video (src/main.js) y el audio (audio/synth.py). Tiempos en BEATS a 140 BPM (1 beat = 0.4286 s).",
+  "bpm": 140,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalBeats": 66,
+  "scenes": [
+    { "id": "hook",      "from": 0,  "to": 4,  "note": "ESTO NO ES / SOLO / CREATINA." },
+    { "id": "triple",    "from": 4,  "to": 8,  "note": "FÓRMULA DE TRIPLE ACCIÓN" },
+    { "id": "hero",      "from": 8,  "to": 14, "note": "Producto + nombre" },
+    { "id": "rehook",    "from": 14, "to": 16, "note": "MIRA LO QUE TRAE" },
+    { "id": "creatine",  "from": 16, "to": 22, "note": "Dosis clínica 5 g" },
+    { "id": "hmb",       "from": 22, "to": 28, "note": "2 g HMB de calcio" },
+    { "id": "electro",   "from": 28, "to": 34, "note": "772 mg electrolitos" },
+    { "id": "claim",     "from": 34, "to": 44, "note": "Diseñado para… (afirmación aprobada)" },
+    { "id": "list",      "from": 44, "to": 52, "note": "Sin sabor / sin endulzar / …" },
+    { "id": "payoff",    "from": 52, "to": 58, "note": "Producto + insignias + 30 porciones" },
+    { "id": "cta",       "from": 58, "to": 66, "note": "VISITA MI TIENDA / LINK EN MI BIO" }
+  ],
+  "cues": {
+    "impact":   [0, 1, 2, 4, 8, 14, 16, 22, 28, 34, 52, 58],
+    "bigImpact":[8, 52],
+    "hit":      [36.5, 39, 44, 45, 46, 47, 48],
+    "whoosh":   [3.5, 7.5, 13.5, 15.5, 21.5, 27.5, 33.5, 57.5],
+    "riser":    [[5, 8], [48.75, 51.75]],
+    "ticks":    [[16.25, 17.4, 5], [22.25, 22.8, 2], [28.25, 29.6, 14]],
+    "pops":     [6, 6.5, 7, 30, 30.5, 31, 52.75, 53.25, 53.75],
+    "glitch":   [[2.9, 3.6]],
+    "tapeStop": [13.75, 14.0],
+    "finalHit": 64
+  }
+}

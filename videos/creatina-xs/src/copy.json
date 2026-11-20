@@ -1,0 +1,82 @@
+{
+  "_doc": "TODO el texto en pantalla. Las afirmaciones del producto vienen TEXTUALES de la página es_US de Amway (Creatina+ XS™, artículo 128463). Reglas DCS II(B)(3)(b): no modificar afirmaciones. Si Amway cambia el texto, edítalo aquí y vuelve a renderizar.",
+
+  "disclosureTag": "#IBOdeAmway",
+
+  "hook": { "l1": "ESTO NO ES", "l2": "SOLO", "l3": "CREATINA." },
+
+  "triple": {
+    "eyebrow": "// FÓRMULA DE",
+    "l1": "TRIPLE",
+    "l2": "ACCIÓN",
+    "chips": ["CREATINA", "HMB DE CALCIO", "3 ELECTROLITOS ESENCIALES"],
+    "_source": "«ofrece una fórmula de triple acción que aporta creatina, HMB de calcio y tres electrolitos esenciales»"
+  },
+
+  "hero": {
+    "name": "CREATINA+",
+    "brand": "XS™",
+    "sub": "Creatina · HMB de calcio · 3 electrolitos esenciales"
+  },
+
+  "rehook": { "l1": "MIRA LO", "l2": "QUE TRAE", "emoji": "👇" },
+
+  "creatine": {
+    "eyebrow": "01 — DOSIS CLÍNICA",
+    "value": 5, "unit": "g",
+    "l1": "DE MONOHIDRATO", "l2": "DE CREATINA",
+    "foot": "por porción",
+    "_source": "«Brinda una dosis clínica de 5 gramos de monohidrato de creatina»"
+  },
+
+  "hmb": {
+    "eyebrow": "02 — Y ADEMÁS",
+    "value": 2, "unit": "g", "prefix": "+",
+    "l1": "DE HMB", "l2": "DE CALCIO",
+    "foot": "por porción",
+    "_source": "«y 2 gramos de HMB de calcio»"
+  },
+
+  "electro": {
+    "eyebrow": "03 — MATRIZ DE ELECTROLITOS",
+    "value": 772, "unit": "mg", "prefix": "+",
+    "chips": ["CALCIO", "MAGNESIO", "POTASIO"],
+    "claim": "para apoyar una hidratación equilibrada†",
+    "_source": "«además de una matriz de electrolitos de 772 mg para apoyar una hidratación equilibrada»"
+  },
+
+  "claim": {
+    "eyebrow": "DISEÑADO PARA",
+    "lines": [
+      ["IMPULSAR TUS", "ENTRENAMIENTOS,"],
+      ["APOYAR LA RECUPERACIÓN", "MUSCULAR"],
+      ["Y MEJORAR TU", "RENDIMIENTO.†"]
+    ],
+    "_source": "«Diseñado para impulsar tus entrenamientos, apoyar la recuperación muscular y mejorar tu rendimiento.»"
+  },
+
+  "list": {
+    "items": ["SIN SABOR", "SIN ENDULZAR", "SIN AZÚCAR", "SIN CAFEÍNA", "APTO PARA VEGANOS"],
+    "mix": ["FÁCIL DE MEZCLAR CON", "TU BEBIDA FAVORITA"],
+    "_source": "«Fórmula sencilla, sin sabor y sin endulzar, fácil de mezclar con tu bebida favorita» + atributos: sin azúcar, sin cafeína, apto para veganos"
+  },
+
+  "payoff": {
+    "badges": [
+      { "big": "5 g", "small": "CREATINA", "color": "volt" },
+      { "big": "2 g", "small": "HMB DE CALCIO", "color": "hot" },
+      { "big": "772 mg", "small": "ELECTROLITOS", "color": "ice" }
+    ],
+    "pill": "30 PORCIONES"
+  },
+
+  "cta": {
+    "l1": "VISITA MI TIENDA",
+    "l2": "LINK EN MI BIO",
+    "tag": "#IBOdeAmway"
+  },
+
+  "fda": "†Estas declaraciones no han sido evaluadas por la Administración de Alimentos y Medicamentos (FDA). Este producto no está destinado a diagnosticar, tratar, curar o prevenir ninguna enfermedad.",
+  "ai": "Video creado con ayuda de IA.",
+  "placeholder": "FOTO OFICIAL DEL PRODUCTO\n(assets/packshot.png)"
+}

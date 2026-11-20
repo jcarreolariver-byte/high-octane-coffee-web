@@ -1,0 +1,14 @@
+{
+  "name": "creatina-xs-promo",
+  "private": true,
+  "type": "module",
+  "description": "Motion graphics promo (9:16) — Creatina+ XS. Render: node render.mjs",
+  "scripts": {
+    "audio": "python3 audio/synth.py",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.1.0",
+    "@fontsource/archivo": "^5.1.0"
+  }
+}

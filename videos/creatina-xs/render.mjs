@@ -27,6 +27,14 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const URL_ = `http://127.0.0.1:${server.address().port}/src/index.html?render=1`;
 
+// Extrae frames del B-roll de Higgsfield si hace falta (el de pesas se desenfoca: la IA inventó letras en el disco)
+for (const clip of ['powder', 'energy', 'gym', 'water', 'gymwide']) {
+  const src = path.join(ROOT, 'assets', 'hf', clip + '.mp4'), dst = path.join(OUT, 'broll', clip);
+  if (!fs.existsSync(src) || fs.existsSync(path.join(dst, '0121.jpg'))) continue;
+  fs.mkdirSync(dst, { recursive: true });
+  spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', src, ...(clip === 'gym' ? ['-vf', 'gblur=sigma=5'] : []), '-q:v', '3', path.join(dst, '%04d.jpg')], { stdio: 'inherit' });
+}
+
 const browser = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-gpu-vsync', '--force-color-profile=srgb'] });
 async function openPage() {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });

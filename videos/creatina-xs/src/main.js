@@ -343,6 +343,48 @@ function drawPlus(ctx, cx, cy, L, thick, rot, fill, alpha, stroke = 0) {
 
 function inScene(t, id, pre = 0, post = 0) { const s = SCN[id]; return t >= s.t0 - pre && t < s.t1 + post; }
 
+
+// ───────────────────────── B-roll (Higgsfield · Kling 3.0 Pro, generado con IA) ─────────────────────────
+// Fondos abstractos SIN personas, manos, textos ni producto (DCS VII). Se oscurecen para que el texto domine.
+// Frames extraídos por render.mjs en out/broll/<clip>/0001.jpg… (24 fps).
+const BROLL = [
+  { scene: 'hook',     clip: 'powder',  off: 1.0, speed: 1.0,  bright: 0.72, sat: 1.0 },
+  { scene: 'triple',   clip: 'energy',  off: 0.0, speed: 1.0,  bright: 0.52, sat: 0.9 },
+  { scene: 'creatine', clip: 'powder',  off: 2.4, speed: 0.9,  bright: 0.62, sat: 1.0 },
+  { scene: 'hmb',      clip: 'gym',     off: 0.2, speed: 1.0,  bright: 0.62, sat: 1.1 },
+  { scene: 'electro',  clip: 'water',   off: 0.6, speed: 1.0,  bright: 0.62, sat: 1.1 },
+  { scene: 'claim',    clip: 'gymwide', off: 0.0, speed: 1.0,  bright: 0.55, sat: 1.0 },
+  { scene: 'list',     clip: 'energy',  off: 1.6, speed: 0.98, bright: 0.40, sat: 0.9 },
+];
+const BROLL_FPS = 24, BROLL_N = 121;
+const brCache = new Map();
+let brCurrent = null;
+async function loadBroll(t) {
+  brCurrent = null;
+  const b = BROLL.find((x) => t >= SCN[x.scene].t0 && t < SCN[x.scene].t1); if (!b) return;
+  const s = SCN[b.scene], lt = (t - s.t0) * b.speed + b.off;
+  const f = Math.max(1, Math.min(BROLL_N, Math.floor(lt * BROLL_FPS) + 1));
+  const key = `${b.clip}/${String(f).padStart(4, '0')}`;
+  let img = brCache.get(key);
+  if (!img) {
+    img = new Image(); img.src = `../out/broll/${key}.jpg`;
+    try { await img.decode(); } catch { return; }
+    brCache.set(key, img); if (brCache.size > 24) brCache.delete(brCache.keys().next().value);
+  }
+  brCurrent = { img, b, p: (t - s.t0) / (s.t1 - s.t0), lt: t - s.t0 };
+}
+function drawBroll(ctx) {
+  if (!brCurrent) return 0;
+  const { img, b, p, lt } = brCurrent;
+  const a = 1, z = 1.04 + p * 0.07, w = W * z, h = H * z; // corte duro en el beat
+  ctx.save(); ctx.globalAlpha = a; ctx.filter = `brightness(${b.bright}) saturate(${b.sat}) contrast(1.12)`;
+  ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); ctx.restore(); ctx.filter = 'none';
+  const lg = ctx.createLinearGradient(0, 0, 0, H);
+  lg.addColorStop(0, 'rgba(0,0,0,0.38)'); lg.addColorStop(0.45, 'rgba(0,0,0,0.12)'); lg.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  return a;
+}
+
 function drawBackground(t, acc) {
   const ctx = bg;
   ctx.globalCompositeOperation = 'source-over';
@@ -350,6 +392,7 @@ function drawBackground(t, acc) {
   const g0 = ctx.createLinearGradient(0, 0, 0, H);
   g0.addColorStop(0, '#07080a'); g0.addColorStop(0.55, '#050506'); g0.addColorStop(1, '#0a0b0d');
   ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
+  const brA = drawBroll(ctx);
 
   const pulse = beatPulse(t);
   const imp = sumDecay(impacts, t, 5);
@@ -358,7 +401,7 @@ function drawBackground(t, acc) {
   // brillo principal
   const gy = 860 + Math.sin(t * 0.7) * 60;
   const gx = 540 + Math.sin(t * 0.43) * 80;
-  const inten = (0.30 + pulse * 0.10 + Math.min(imp, 1.5) * 0.18) * dim;
+  const inten = (0.30 + pulse * 0.10 + Math.min(imp, 1.5) * 0.18) * dim * (1 - 0.55 * brA);
   let g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 980);
   g.addColorStop(0, rgba(acc, inten)); g.addColorStop(0.45, rgba(acc, inten * 0.28)); g.addColorStop(1, rgba(acc, 0));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -392,7 +435,7 @@ function drawBackground(t, acc) {
   ctx.globalCompositeOperation = 'lighter';
   for (const p of plusDeco) {
     const y = ((p.y + p.vy * t) % (H + 400) + H + 400) % (H + 400) - 200;
-    drawPlus(ctx, p.x, y, p.L, p.L * 0.34, p.ph + t * p.vr, rgba(acc, 1), 0.10 * dim, 3);
+    drawPlus(ctx, p.x, y, p.L, p.L * 0.34, p.ph + t * p.vr, rgba(acc, 1), 0.10 * dim * (1 - 0.6 * brA), 3);
   }
 
   // líneas de velocidad
@@ -694,8 +737,9 @@ function updHud(t) {
 }
 
 // ───────────────────────── frame ─────────────────────────
-window.renderFrame = (t) => {
+window.renderFrame = async (t) => {
   t = clamp(t, 0, DUR - 1e-6);
+  await loadBroll(t);
   const frame = Math.round(t * TL.fps);
   const acc = accentAt(t);
   drawBackground(t, acc);
@@ -709,7 +753,7 @@ window.__meta = { duration: DUR, fps: TL.fps, frames: Math.round(DUR * TL.fps), 
 
 // Vista previa en navegador (sin ?render): reproduce en bucle con el audio si existe.
 const qs = new URLSearchParams(location.search);
-if (qs.has('t')) window.renderFrame(parseFloat(qs.get('t')));
+if (qs.has('t')) await window.renderFrame(parseFloat(qs.get('t')));
 else if (!qs.has('render')) {
   document.body.classList.add('preview');
   const fitPv = () => document.body.style.setProperty('--pv', Math.min(innerWidth / 1080, innerHeight / 1920) * 0.98);
@@ -719,5 +763,5 @@ else if (!qs.has('render')) {
   addEventListener('click', () => { audio.currentTime = 0; audio.play().catch(() => {}); t0 = performance.now(); });
   const loop = (now) => { if (t0 == null) t0 = now; const t = ((now - t0) / 1000) % DUR; window.renderFrame(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-} else window.renderFrame(0);
+} else await window.renderFrame(0);
 window.__ready = true;

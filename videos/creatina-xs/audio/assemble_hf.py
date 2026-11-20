@@ -1,0 +1,104 @@
+"""
+Edita la pista de Higgsfield/ElevenLabs Music (assets/hf/music_a.mp3, 139.98 BPM) "a la imagen":
+corta en límites de beat (misma posición dentro del compás) para que su drop caiga en el hook,
+en el drop 1 y en el drop 2 del video; aplica tape-stop, break filtrado, stutter y silencio;
+y mezcla encima los SFX sincronizados (out/sfx.wav, generado por audio/synth.py).
+
+Uso:  python3 audio/synth.py && python3 audio/assemble_hf.py
+Salida: out/mix.wav (la versión sintetizada se conserva como out/mix_synth.wav)
+"""
+import json, os, shutil, subprocess
+import numpy as np
+from scipy import signal
+from scipy.io import wavfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "out")
+TL = json.load(open(os.path.join(ROOT, "src", "timeline.json")))
+SR = 48000
+VB = 60.0 / TL["bpm"]                 # beat del video
+SB, SO = 60.0 / 139.98, 0.034         # beat y origen medidos en la pista fuente
+N = int(round(TL["totalBeats"] * VB * SR))
+vt = lambda b: b * VB
+st = lambda b: SO + b * SB
+
+raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ROOT, "assets", "hf", "music_a.mp3"), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                     capture_output=True, check=True).stdout
+src = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.astype(np.float64)
+
+# (beat inicio video, beat fin video, beat inicio fuente) — fuente ≡ video (mód 4)
+SEGMENTS = [
+    (0, 4, 32),    # hook: arranca con el drop de la pista
+    (4, 8, 28),    # build (compás 7 de la fuente, agudos en ascenso)
+    (8, 34, 32),   # drop 1 + groove de ingredientes
+    (34, 44, 42),  # afirmación: sigue el drop
+    (44, 49, 32),  # stutter (se recorta a golpes)
+    (49, 52, 29),  # build 2
+    (52, 64, 32),  # drop 2 + CTA
+    (64, 66, 64),  # cierre/cola original de la pista
+]
+XF = int(0.006 * SR)  # crossfade de 6 ms en cada corte
+music = np.zeros((2, N + SR))
+for v0, v1, s0 in SEGMENTS:
+    a = int(round(st(s0) * SR)) - XF // 2
+    n = int(round((vt(v1) - vt(v0)) * SR)) + XF
+    chunk = np.zeros((2, n)); seg_ = src[:, max(0, a):max(0, a) + n]; chunk[:, :seg_.shape[1]] = seg_
+    w = np.ones(n); w[:XF] = np.sin(np.linspace(0, np.pi / 2, XF)) ** 2; w[-XF:] = np.cos(np.linspace(0, np.pi / 2, XF)) ** 2
+    i = int(round(vt(v0) * SR)) - XF // 2
+    j0 = max(0, -i); music[:, max(0, i):max(0, i) + n - j0] += chunk[:, j0:] * w[j0:]
+music = music[:, :N]
+I = lambda b: int(round(vt(b) * SR))
+
+# glitch del hook (repite 1/32 de beat, como el visual)
+g0, g1, sl = I(2.9), I(3.6), int(VB / 8 * SR)
+src_g = music[:, g0:g0 + sl].copy()
+for k, i in enumerate(range(g0, g1, sl)):
+    n_ = min(sl, g1 - i); music[:, i:i + n_] = src_g[:, :n_] * (0.95 if k % 2 == 0 else 0.0)
+
+# tape stop al final del drop 1 → break filtrado (como si se fuera "bajo el agua")
+ts0, ts1 = TL["cues"]["tapeStop"]; i0, i1 = I(ts0), I(ts1); n = i1 - i0
+seg_ = music[:, i0:i1].copy(); pos = np.cumsum(np.linspace(1, 0.05, n)); pos = pos / pos[-1] * (n * 0.55)
+for c in range(2): music[c, i0:i1] = np.interp(pos, np.arange(n), seg_[c]) * np.linspace(1, 0.15, n)
+k0, k1 = I(14.0), I(16.0)
+br = signal.sosfiltfilt(signal.butter(4, 420, "low", fs=SR, output="sos"), music[:, k0:k1], axis=1)
+music[:, k0:k1] = br * 0.6 * np.minimum(1, np.arange(k1 - k0) / (0.03 * SR))
+
+# stutter: solo el golpe de cada beat
+for b in range(44, 49):
+    a, z = I(b), I(b + 1); keep = int(0.17 * SR)
+    env = np.zeros(z - a); env[:keep] = 1; env[keep - int(0.012 * SR):keep] = np.linspace(1, 0, int(0.012 * SR))
+    music[:, a:z] *= env
+
+# build 2: abre el filtro de graves poco a poco + silencio justo antes del drop 2
+b0, b1 = I(49), I(51.75)
+hp = signal.sosfiltfilt(signal.butter(2, 300, "high", fs=SR, output="sos"), music[:, b0:b1], axis=1)
+mixk = np.linspace(0.0, 0.85, b1 - b0); music[:, b0:b1] = music[:, b0:b1] * (1 - mixk) + hp * mixk
+s0_, s1_ = I(51.75), I(52); music[:, s0_ - int(0.01 * SR):s0_] *= np.linspace(1, 0, int(0.01 * SR)); music[:, s0_:s1_] = 0
+
+# mezcla con SFX
+sr_, sfx = wavfile.read(os.path.join(OUT, "sfx.wav")); sfx = sfx.T.astype(np.float64) / 32768
+sfx = sfx[:, :N] if sfx.shape[1] >= N else np.pad(sfx, ((0, 0), (0, N - sfx.shape[1])))
+# EQ para celulares: shelf de sub-graves (−5 dB < 70 Hz) + presencia (+2 dB, 2–6 kHz)
+music = music - 0.45 * signal.sosfiltfilt(signal.butter(2, 70, "low", fs=SR, output="sos"), music, axis=1)
+music = music + 0.26 * signal.sosfiltfilt(signal.butter(2, [2000, 6000], "band", fs=SR, output="sos"), music, axis=1)
+music = music / (np.abs(music).max() + 1e-9)
+duck = np.ones(N)
+for bt in TL["cues"]["impact"] + TL["cues"]["hit"]:
+    i = I(bt); n_ = min(int(0.3 * SR), N - i)
+    if n_ > 0: duck[i:i + n_] = np.minimum(duck[i:i + n_], 1 - 0.3 * np.exp(-np.arange(n_) / SR * 9))
+mix = music * duck + sfx * 0.55
+mix = signal.sosfilt(signal.butter(2, 30, "high", fs=SR, output="sos"), mix, axis=1)
+mix = np.tanh(1.2 * mix) / np.tanh(1.2)
+fade = np.ones(N); nf = int(0.25 * SR); fade[-nf:] = np.linspace(1, 0, nf) ** 1.5; mix *= fade
+mix = mix / (np.abs(mix).max() + 1e-9) * 0.89
+
+if os.path.exists(os.path.join(OUT, "mix.wav")) and not os.path.exists(os.path.join(OUT, "mix_synth.wav")):
+    shutil.copy(os.path.join(OUT, "mix.wav"), os.path.join(OUT, "mix_synth.wav"))
+tmp = os.path.join(OUT, "_hf_raw.wav"); wavfile.write(tmp, SR, (np.clip(mix.T, -1, 1) * 32767).astype(np.int16))
+r = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
+m = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
+af = (f"loudnorm=I=-14:TP=-1.0:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
+      f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", af, "-ar", str(SR), os.path.join(OUT, "mix.wav")], check=True)
+os.remove(tmp)
+print("✔ out/mix.wav (música Higgsfield editada a la imagen + SFX)")

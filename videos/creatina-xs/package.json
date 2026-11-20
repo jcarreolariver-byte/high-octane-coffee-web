@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Motion graphics promo (9:16) — Creatina+ XS. Render: node render.mjs",
   "scripts": {
-    "audio": "python3 audio/synth.py",
+    "audio": "python3 audio/synth.py && python3 audio/assemble_hf.py",
+    "audio:synth": "python3 audio/synth.py",
     "render": "node render.mjs"
   },
   "dependencies": {

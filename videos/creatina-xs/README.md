@@ -1,17 +1,33 @@
 # Creatina+ XS™: promo vertical 9:16 (Reels / TikTok / Shorts)
 
-Video de motion graphics de 28.3 s, 1080×1920, 30 fps, H.264 + AAC. La música es original, sincronizada a 140 BPM.
-Todo se genera con código. No usa imágenes, música ni personas de terceros.
+Video de motion graphics de 28.3 s, 1080×1920, 30 fps, H.264 + AAC, editado a 140 BPM.
+Los textos, animaciones y efectos se generan con código. Los fondos cinematográficos y la música se generaron en **Higgsfield**.
+No usa personas, música con licencia de terceros ni imágenes de producto creadas con IA.
 
 ## Entregables (`entregables/`)
 
 | Archivo | Uso |
 |---|---|
-| `creatina-xs-final.mp4` | Video final con música original + diseño sonoro (−14 LUFS, estándar de redes). |
+| `creatina-xs-final.mp4` | Video final: música de Higgsfield (ElevenLabs Music v2.5) editada a la imagen + diseño sonoro (−14 LUFS, estándar de redes). |
 | `creatina-xs-sin-musica.mp4` | Mismo video, solo con efectos de sonido. Sirve para ponerle una pista de **Amway Signature Tracks** en el editor de la app. |
 | `portada.jpg` | Portada con el hook ("ESTO NO ES SOLO CREATINA."). |
 | `portada-producto.jpg` | Portada alternativa con el producto y el nombre: mejor para la cuadrícula del perfil. |
 | `caption.txt` | Texto de la publicación con divulgación, CTA, nota FDA y aviso de IA. |
+
+## Recursos generados con Higgsfield (≈46 créditos)
+
+| Archivo (`assets/hf/`) | Modelo | Dónde aparece |
+|---|---|---|
+| `powder.mp4`: polvo cristalino explotando | Kling 3.0 Pro, 5 s, 9:16 | Hook y escena de 5 g |
+| `energy.mp4`: rayos de energía lima | Kling 3.0 Pro | Triple acción y lista "SIN…" |
+| `gym.mp4`: disco de pesas + polvo de magnesia | Kling 3.0 Pro | Escena de 2 g HMB (con desenfoque: la IA inventó letras en el disco) |
+| `water.mp4`: splash de agua cian | Kling 3.0 Pro | Escena de electrolitos |
+| `gymwide.mp4`: gym vacío con haces de luz | Kling 3.0 Pro | Afirmación "Diseñado para…" |
+| `music_a.mp3`: instrumental trap 140 BPM | ElevenLabs Music v2.5 | Banda sonora, reeditada con `audio/assemble_hf.py` |
+
+La pista original trae un intro largo y un solo drop a los 13.8 s. `assemble_hf.py` la corta en límites de beat (misma posición dentro del compás)
+para que su drop caiga en el hook, en el drop 1 y en el drop 2. También agrega el tape-stop, el break filtrado, el stutter, el silencio antes del drop 2 y un EQ para celulares.
+La versión sintetizada 100% por código queda como `out/mix_synth.wav`.
 
 ## Estructura y hooks
 
@@ -38,7 +54,7 @@ Si reemplazas estos archivos (por ejemplo, con versiones de mayor resolución de
 cd videos/creatina-xs
 npm install            # fuentes (Anton, Archivo)
 pip install scipy numpy
-npm run audio          # genera out/mix.wav y out/mix_sfx_only.wav
+npm run audio          # SFX + música Higgsfield editada → out/mix.wav y out/mix_sfx_only.wav
 npm run render         # ~4 min → out/creatina-xs-final.mp4 y out/creatina-xs-sin-musica.mp4
 ```
 
@@ -58,8 +74,9 @@ Para ver una vista previa en el navegador, sirve la carpeta con `npx serve .` y 
 - [x] **CTA permitido**: "Visita mi tienda / link en mi bio" (MyShop). (II)(B)(2)(a)
 - [x] Nota **FDA (†)** junto a las afirmaciones de estructura/función y en el cierre.
 - [x] **Sin personas generadas con IA**, sin imágenes de producto creadas o alteradas con IA, sin imitar la identidad visual de Amway. (VII)(B)(1)(f), ejemplos VII.C.2
-- [x] **Aviso de IA** visible: "Video creado con ayuda de IA". (VII)(B)(3)(d)
-- [x] **Música original** (sintetizada desde cero), sin canciones con licencia de terceros. Alternativa: Signature Tracks. (VIII)(B)(1)(c), (VIII)(B)(2)(e)
+- [x] **Aviso de IA** visible: "Video creado con ayuda de IA (fondos y música generados con IA)", en pantalla y en el caption. (VII)(B)(3)(d)
+- [x] **Fondos generados con IA sin personas, manos, textos legibles ni producto**: no representan clientes, usuarios ni IBO, ni imitan imágenes de Amway. (VII)(B)(1)(f)
+- [x] **Música generada para ti** en Higgsfield (ElevenLabs Music), no es una canción comercial de terceros. Revisa que tu plan de Higgsfield incluya uso comercial. Alternativa 100% segura: la versión sin música + Signature Tracks. (VIII)(B)(1)(c), (VIII)(B)(2)(e)
 - [x] Sin antes/después, sin demostraciones de uso, sin productos ni marcas de terceros, sin testimonios. (II)(B)(1)(k)(l)
 - [ ] Publicar **solo de forma orgánica** en cuentas que tú controlas. **No pagues para impulsar ni promocionar** el post y no lo subas a TikTok Shop ni a Marketplace. (II)(B)(1)(d)(e), (VI)(B)(1)
 - [ ] Opcional: enviarlo a revisión a `bsm@amway.com` (nombre + número de IBO + video + uso previsto). (IV)(B)(2)(f), (IX)

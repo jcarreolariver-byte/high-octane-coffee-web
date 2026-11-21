@@ -4,7 +4,9 @@
 
 export type MenuItem = {
   name: string
-  price: number
+  /** Opcional — algunas secciones listan solo nombres (ej. Daily Grinds),
+   *  los precios cambian por tamaño/leche y se gestionan en el local. */
+  price?: number
   desc?: string
   favorite?: boolean
 }
@@ -75,7 +77,7 @@ export const MENU: MenuGroup[] = [
           { name: 'Classic Waffle', price: 9.35, desc: 'Plain waffle, butter & maple syrup' },
           { name: 'Nutella Waffle', price: 13.95, desc: 'Nutella, fresh strawberries, banana & whipped cream', favorite: true },
           { name: 'Creamy Strawberries Waffle', price: 12.95, desc: 'Fresh strawberries, strawberry purée & cream' },
-          { name: 'Breakfast Waffle', price: 9.35, desc: 'Waffle with egg & bacon · swap for sausage, ham or turkey' },
+          { name: 'Breakfast Waffle', price: 12.95, desc: 'Waffle with egg & bacon · swap for sausage, ham or turkey' },
           { name: 'Blueberry Waffle', price: 13.95, desc: 'Greek yogurt, granola, blueberries & honey' },
           { name: 'Fruity Waffle', price: 13.25, desc: 'Banana, strawberries, blueberries & Greek yogurt' },
           { name: 'Caramel Waffle', price: 12.85, desc: 'Caramel, fresh banana & whipped cream' },
@@ -101,18 +103,18 @@ export const MENU: MenuGroup[] = [
         subtitle: 'Greek Yogurt · Granola · Fresh Fruit',
         image: '/img/menu/parfait.webp',
         items: [
-          { name: 'Banana & Strawberry', price: 9.35, desc: 'Yogurt, granola, banana & strawberries' },
-          { name: 'Blueberry Parfait', price: 9.35, desc: 'Yogurt, granola & fresh blueberries' },
-          { name: 'Peanut Butter Parfait', price: 9.35, desc: 'Yogurt, granola, PB, banana & choco chips' },
+          { name: 'Banana & Strawberry', price: 9.85, desc: 'Yogurt, granola, banana & strawberries' },
+          { name: 'Blueberry Parfait', price: 9.85, desc: 'Yogurt, granola & fresh blueberries' },
+          { name: 'Peanut Butter Parfait', price: 9.85, desc: 'Yogurt, granola, PB, banana & choco chips' },
         ],
       },
       {
         title: 'Bagels',
         image: '/img/menu/bagel.webp',
         items: [
-          { name: 'Bagel', price: 9.35, desc: 'Plain, everything, asiago, blueberry or garlic tomato · cream cheese or butter' },
-          { name: 'PB & J Sandwich', price: 9.35, desc: 'Peanut butter & jelly · served with fruit or chips' },
-          { name: 'PB & Nutella', price: 9.35, desc: 'Peanut butter & Nutella · served with fruit or chips' },
+          { name: 'Bagel', price: 5.25, desc: 'Plain, everything, asiago, blueberry or garlic tomato · cream cheese or butter' },
+          { name: 'PB & J Sandwich', price: 6.95, desc: 'Peanut butter & jelly · served with fruit or chips' },
+          { name: 'Nutella PB Sandwich', price: 6.95, desc: 'Peanut butter & Nutella · served with fruit or chips' },
         ],
       },
     ],
@@ -122,19 +124,23 @@ export const MENU: MenuGroup[] = [
     tagline: 'Real Colombian Coffee · Hand Pulled',
     sections: [
       {
-        title: 'Coffee',
+        title: 'Daily Grinds',
         subtitle: 'Real Colombian · Hand Pulled',
         image: '/img/menu/coffee.webp',
         items: [
-          { name: 'Espresso', price: 3.5, desc: 'Rich double shot, straight from the source' },
-          { name: 'Americano', price: 3.95, desc: 'Espresso lengthened with hot water' },
-          { name: 'Cortado', price: 4.5, desc: 'Espresso cut with warm steamed milk' },
-          { name: 'Cappuccino', price: 4.95, desc: 'Espresso with velvety foam & steamed milk' },
-          { name: 'Latte', price: 5.25, desc: 'Silky steamed milk over a smooth espresso' },
-          { name: 'Mocha', price: 5.25, desc: 'Espresso, chocolate & steamed milk' },
-          { name: 'Cold Brew', price: 5.5, desc: 'Slow-steeped 18 hours · smooth & bold' },
-          { name: 'Iced Latte', price: 5.5, desc: 'Espresso, cold milk & ice' },
+          { name: 'Cold Brew' },
+          { name: 'Espresso' },
+          { name: 'Daily House Brew' },
+          { name: 'Pour Over' },
+          { name: 'French Press' },
+          { name: 'Cappuccino' },
+          { name: 'Latte' },
+          { name: 'Chai' },
+          { name: 'Matcha' },
+          { name: 'London Fog' },
+          { name: 'Frappes', desc: 'Coffee · Chai · Matcha' },
         ],
+        note: 'Regular · Seasonal · Sugar-free flavors · Alternative milks available',
       },
       {
         title: 'Ice Cream',
@@ -177,7 +183,7 @@ export const MENU: MenuGroup[] = [
           { name: '20 oz Smoothie', price: 7.95 },
           { name: '16 oz Smoothie', price: 6.75 },
         ],
-        note: 'Add +$0.95: Greek Yogurt · Protein · Peanut Butter · Spinach',
+        note: 'Water or milk base · +$0.95',
       },
       {
         title: 'Acai Bowls',

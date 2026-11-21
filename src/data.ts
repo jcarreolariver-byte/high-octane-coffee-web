@@ -107,7 +107,7 @@ export const merch = [
 // slugificado). item = nombre exacto del item en esa sección — opcional; si
 // existe, el menú lo resalta brevemente al aterrizar.
 export const cafeItems = [
-  { img: '/img/latte.webp',       tag: 'Coffee',   name: 'Signature Latte',  desc: 'House espresso, steamed milk, and that High Octane crema — the everyday ritual.', menuSection: 'coffee',     item: 'Latte' },
+  { img: '/img/latte.webp',       tag: 'Coffee',   name: 'Signature Latte',  desc: 'House espresso, steamed milk, and that High Octane crema — the everyday ritual.', menuSection: 'daily-grinds', item: 'Latte' },
   { img: '/img/cafe-waffle.webp', tag: 'Eatery',   name: 'Caramel Waffle',   desc: 'Golden, crisp-edged waffles finished with house caramel. Weekend fuel.',       menuSection: 'waffle-bar', item: 'Caramel Waffle' },
   { img: '/img/cafe-sundae.webp', tag: 'Creamery', name: 'Strawberry Sundae', desc: 'House-made creamery ice cream, fresh strawberries, and all the trimmings.',    menuSection: 'sundaes',    item: 'Strawberry Cheesecake Sundae' },
   { img: '/img/cafe-acai.webp',   tag: 'Creamery', name: 'Açaí Bowl',        desc: 'Blended açaí topped with fruit, granola and coconut. Bright and energizing.',  menuSection: 'acai-bowls', item: 'High Octane Bowl' },

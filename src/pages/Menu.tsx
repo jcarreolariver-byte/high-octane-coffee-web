@@ -153,9 +153,11 @@ export default function Menu() {
                             <p className="mt-1 text-base leading-snug text-ink/65">{it.desc}</p>
                           )}
                         </div>
-                        <div className="font-display shrink-0 text-xl text-green-deep">
-                          {formatUSD(it.price)}
-                        </div>
+                        {it.price !== undefined && (
+                          <div className="font-display shrink-0 text-xl text-green-deep">
+                            {formatUSD(it.price)}
+                          </div>
+                        )}
                       </div>
                     </li>
                   )})}

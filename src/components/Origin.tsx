@@ -4,7 +4,7 @@ import { Reveal } from './ui'
 
 const STATS = [
   { n: '100%', l: 'Colombian' },
-  { n: '5,700', l: 'fasl peak' },
+  { n: '5,700', l: 'ft Elevation' },
   { n: 'Weekly', l: 'Fresh imports' },
   { n: '2023', l: 'Est. Monroe NC' },
 ]

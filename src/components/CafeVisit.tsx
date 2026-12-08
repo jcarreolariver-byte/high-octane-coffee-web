@@ -86,20 +86,27 @@ export default function CafeVisit() {
 
             <Reveal delay={0.12}>
               <div className="mt-8 border-t border-white/15">
-                {HOURS.map((row, i) => (
+                {HOURS.map((row, i) => {
+                  const isToday = i === today
+                  const isClosed = row.h.toLowerCase() === 'closed'
+                  return (
                   <div
                     key={row.d}
                     className={`font-mono flex items-center justify-between border-b border-white/10 py-2.5 text-base tracking-wide ${
-                      i === today ? 'text-green-lit' : 'text-white-cool/75'
+                      isToday ? (isClosed ? 'text-white-cool/55' : 'text-green-lit') : 'text-white-cool/75'
                     }`}
                   >
                     <span className="uppercase tracking-[0.12em]">
                       {row.d}
-                      {i === today && <span className="ml-2 text-[0.6rem] opacity-80">● open today</span>}
+                      {isToday && (
+                        <span className="ml-2 text-[0.6rem] opacity-80">
+                          {isClosed ? '● closed today' : '● open today'}
+                        </span>
+                      )}
                     </span>
                     <span>{row.h}</span>
                   </div>
-                ))}
+                )})}
               </div>
             </Reveal>
 

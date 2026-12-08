@@ -123,7 +123,7 @@ export const TIMEZONE = 'America/New_York'
 // Índice = día de la semana de JS (0 = domingo). Formato "H:MM – H:MM" en 24 h.
 export const HOURS = [
   { d: 'Sunday', h: '9:00 – 15:00' },
-  { d: 'Monday', h: '7:00 – 19:00' },
+  { d: 'Monday', h: 'Closed' },
   { d: 'Tuesday', h: '7:00 – 19:00' },
   { d: 'Wednesday', h: '7:00 – 19:00' },
   { d: 'Thursday', h: '7:00 – 20:00' },

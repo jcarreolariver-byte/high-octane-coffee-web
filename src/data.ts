@@ -120,15 +120,15 @@ export const BRAND_LINE = 'Real Colombian Coffee Grown by Real Colombians'
 // abierto ahora, sin importar dónde esté el teléfono de quien escanea.
 export const TIMEZONE = 'America/New_York'
 
-// Índice = día de la semana de JS (0 = domingo). Formato "H:MM – H:MM" en 24 h.
+// Índice = día de la semana de JS (0 = domingo). Formato 12h con AM/PM.
 export const HOURS = [
-  { d: 'Sunday', h: '9:00 – 15:00' },
+  { d: 'Sunday', h: '9 AM – 3 PM' },
   { d: 'Monday', h: 'Closed' },
-  { d: 'Tuesday', h: '7:00 – 19:00' },
-  { d: 'Wednesday', h: '7:00 – 19:00' },
-  { d: 'Thursday', h: '7:00 – 19:00' },
-  { d: 'Friday', h: '7:00 – 19:00' },
-  { d: 'Saturday', h: '8:00 – 19:00' },
+  { d: 'Tuesday', h: '7 AM – 7 PM' },
+  { d: 'Wednesday', h: '7 AM – 7 PM' },
+  { d: 'Thursday', h: '7 AM – 7 PM' },
+  { d: 'Friday', h: '7 AM – 7 PM' },
+  { d: 'Saturday', h: '8 AM – 7 PM' },
 ]
 
 export const CONTACT = {

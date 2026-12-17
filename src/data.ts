@@ -126,9 +126,9 @@ export const HOURS = [
   { d: 'Monday', h: 'Closed' },
   { d: 'Tuesday', h: '7:00 – 19:00' },
   { d: 'Wednesday', h: '7:00 – 19:00' },
-  { d: 'Thursday', h: '7:00 – 20:00' },
-  { d: 'Friday', h: '7:00 – 20:00' },
-  { d: 'Saturday', h: '8:00 – 20:00' },
+  { d: 'Thursday', h: '7:00 – 19:00' },
+  { d: 'Friday', h: '7:00 – 19:00' },
+  { d: 'Saturday', h: '8:00 – 19:00' },
 ]
 
 export const CONTACT = {
